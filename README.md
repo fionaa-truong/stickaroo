@@ -27,7 +27,7 @@ python -m venv venv
 **Windows**
 
 ```bash
-vevn\Scripts\activate
+venv\Scripts\activate
 ```
 
 **Mac**
