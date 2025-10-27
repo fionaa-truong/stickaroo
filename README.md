@@ -1,19 +1,33 @@
-# CPSC 471 Project
+# Stickaroo - CPSC 471 Project
 
-## 🧩 Overview
+## Overview
 
-This is a simple **Flask web application** built for our CPSC 471 project.  
-The app is currently set up with a basic home route (`/`) and will later be extended to include database integration and more features.
+Stickaroo is an online marketplace where customers can purchase stickers and trinkets from independent artists. Similar to Etsy, the platform connects buyers and sellers through a user-friendly, intuitive shopping and selling experience. Customers can browse products, add items to their shopping cart, view their order information, and track their orders. Sellers can upload their products, manage product inventory, fulfil orders, and manage their own ‘store’ within the platform. The web app will support multiple sellers, shopping carts, and integrated in-app payments.
+
+Our team is developing a database to manage the behind-the-scenes operations of the marketplace. This includes storing customer accounts, seller profiles, product listings, carts, orders, and payment information. Our vision is to integrate this database into a seamless Python-based web application where artists can showcase their designs and customers can easily browse and purchase products.
 
 ---
 
-## ⚙️ Setup Instructions
+## Requirements
+
+- Python or Python3
+- Node.js
+  - Install here: https://nodejs.org/en
+  - It is recommended to use v20 or higher. Check your version using node -v.
+- yarn
+  - Installing yarn:
+
+```bash
+   npm install --global yarn
+```
+
+## Backend Setup Instructions
 
 ### 1. Clone the Repository
 
 ```bash
 git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
-cd cpsc471-project
+cd cpsc471-project/backend
 ```
 
 ### 2. Create a Virtual Environment
@@ -47,3 +61,25 @@ pip install flask
 ```bash
 python app.py
 ```
+
+OR
+
+```bash
+python3 app.py
+```
+
+## Frontend Setup Instructions
+
+### 1. Start the server
+
+```bash
+yarn start
+```
+
+## Development Instructions
+
+### VSCode Plugins:
+
+- https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
+- https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
+- https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss
