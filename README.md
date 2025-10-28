@@ -85,16 +85,7 @@ yarn start
 - https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss
 - https://marketplace.visualstudio.com/items/?itemName=ms-azuretools.vscode-docker
 
-### 1. Database Credentials
-
-- Create a .env file in the project root for the database credentials:
-  - DB_HOST=""
-  - DB_ROOT_PASSWORD=""
-  - DB_NAME=""
-  - DB_USER=""
-  - DB_PASSWORD=""
-
-### 2. Running the Docker container
+### 1. Running the Docker container
 
 - Run the following in bash terminal:
 
