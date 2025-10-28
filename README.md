@@ -27,13 +27,13 @@ Our team is developing a database to manage the behind-the-scenes operations of 
 
 ```bash
 git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
-cd cpsc471-project/backend
+cd cpsc471-project
 ```
 
 ### 2. Create a Virtual Environment
 
 ```bash
-python -m venv venv
+python3 -m venv venv
 ```
 
 ### 3. Activate Virtual Environment
@@ -83,3 +83,46 @@ yarn start
 - https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
 - https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
 - https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss
+- https://marketplace.visualstudio.com/items/?itemName=ms-azuretools.vscode-docker
+
+### 1. Database Credentials
+
+- Create a .env file in the project root for the database credentials:
+  - DB_HOST=""
+  - DB_ROOT_PASSWORD=""
+  - DB_NAME=""
+  - DB_USER=""
+  - DB_PASSWORD=""
+
+### 2. Running the Docker container
+
+- Run the following in bash terminal:
+
+```bash
+docker compose up --build
+```
+
+- Alternatively, right click on the docker-compose.yml file and press "compose up"
+
+### 3. Verify Container Status
+
+```bash
+docker ps
+```
+
+### 4. Accessing the React frontend and Flask API
+
+- React frontend: http://localhost:3001
+- Flask backend: http://localhost:5001/api/db-test
+
+### 5. Stopping Containers
+
+- Run the following in bash terminal:
+
+```bash
+docker compose down
+```
+
+- Alternatively, right click on the docker-compose.yml file and press "compose down -v"
+
+### Ensure that you _rebuild_ after changes to update the Docker images!
