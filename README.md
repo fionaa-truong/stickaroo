@@ -11,8 +11,7 @@ Our team is developing a database to manage the behind-the-scenes operations of 
 ## Requirements
 
 - Python or Python3
-- Node.js
-  - Install here: https://nodejs.org/en
+- Install [Node.js](https://nodejs.org/en)
   - It is recommended to use v20 or higher. Check your version using node -v.
 - yarn
   - Installing yarn:
@@ -77,6 +76,8 @@ yarn start
 ```
 
 ## Development Instructions
+
+- Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
 ### VSCode Plugins:
 
