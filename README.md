@@ -69,7 +69,13 @@ python3 app.py
 
 ## Frontend Setup Instructions
 
-### 1. Start the server
+### 1. Install all project packages
+
+```bash
+yarn install
+```
+
+### 2. Start the server
 
 ```bash
 yarn start
