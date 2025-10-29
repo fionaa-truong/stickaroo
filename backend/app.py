@@ -38,7 +38,53 @@ def users():
         return {"users": [dict(r) for r in result]}
     except Exception as e:
         return {"error": str(e)}, 500
+    
 
+@app.route("/users", methods=["POST"])
+def add_user():
+    try:
+        # data = request.get_json()
+        # name = data.get("name")
+        # email = data.get("email")
+        # password = data.get("password")
+        # phone_number = data.get("phone_number")
+        # user_type = data.get("user_type")
+
+    
+        name = request.form.get("name")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        phone_number = request.form.get("phone_number")
+        user_type = request.form.get("user_type")
+
+        if not name or not email or not password:
+            return {"error": "Missing name or email"}, 400
+
+        query = text("""
+            INSERT INTO user (name, email, password, phone_number, user_type)
+            VALUES (:name, :email, :password, :phone_number, :user_type)
+                     """)     
+
+
+        database.session.execute(query, {
+            "name": name,
+            "email": email,
+            "password": password,
+            "phone_number": phone_number,
+            "user_type": user_type
+        }
+        )
+        database.session.commit()
+
+        return {"message": "User added successfully!"}, 201
+    except Exception as e:
+        return {"error": str(e)}, 500
+
+
+
+@app.route("/add-user", methods=["GET"])
+def add_user_page():
+    return render_template("add_user.html")
 
 @app.route("/hello")
 def hello_world():
