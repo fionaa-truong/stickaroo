@@ -97,32 +97,29 @@ def products():
 @app.route("/products", methods=["POST"])
 def add_product(): 
     try: 
-        # data = request.get_json()
-        # product_id = data.get("product_id")
-        # name = data.get("name")
-        # price = data.get("price")
-        # stock = data.get("stock")
-        # imageURL = data.get("imageURL")
-        # seller_id = data.get("seller_id")
 
-        name = request.form.get("name")
+        product_id = request.form.get("product_id")
+        product_name = request.form.get("product_name")
         price = request.form.get("price")
         stock = request.form.get("stock")
-        imageURL = request.form.get("imageURL")
+        image_url = request.form.get("image_url")
+        seller_id = request.form.get("seller_id")
         
-        if not name or not price or not imageURL:
+        if not product_name or not price or not image_url:
              return {"error": "Missing required fields: name, price and/or image URL"}, 400
         
         query = text("""
-            INSERT INTO product (name, price, stock, imageURL)
-            VALUES (:name, :price, :stock, :imageURL)
+            INSERT INTO product (product_id, product_name, price, stock, image_url, seller_id)
+            VALUES (:product_id, :product_name, :price, :stock, :image_url, :seller_id)
                      """)   
         
         database.session.execute(query, {
-            "name": name,
+            "product_id": product_id,
+            "product_name": product_name,
             "price": price,
             "stock": stock,
-            "imageURL": imageURL,
+            "image_url": image_url,
+            "seller_id": seller_id
         }
         )
         database.session.commit()
