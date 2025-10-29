@@ -3,7 +3,6 @@ from flask_cors import CORS
 from sqlalchemy import text
 import os
 from db import database
-from models import User, UserAddress
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3001"])
