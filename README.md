@@ -115,19 +115,19 @@ docker ps
 
 ### 5. Running the MariaDB Image Container
 
-- docker exec -it cpsc471-project-db-1 mariadb -u root -p
+- `docker exec -it cpsc471-project-db-1 mariadb -u myuser -p`
 - password can be found in the `.env` file
 
 ### 5.1. Viewing Databases/Tables
 
 - `SHOW DATABASES;`
 - `SHOW TABLES;`
+- `DESCRIBE <table_name>;`
+-
 
 ### 5.2 Switching to use a database
 
 - `USE <database_name>`
-
-### 5.3
 
 ### 6. Stopping Containers
 
