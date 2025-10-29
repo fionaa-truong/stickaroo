@@ -205,6 +205,10 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
+set autocommit=0;
+INSERT INTO `user` VALUES
+(1,'seller','john@example.com','123-456-7890','123','',''),
+(2,'customer','olivia@example.com','987-654-3210','456','','');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -241,4 +245,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-10-29  5:48:46
+-- Dump completed on 2025-10-29 13:39:16
