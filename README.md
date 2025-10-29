@@ -8,80 +8,7 @@ Our team is developing a database to manage the behind-the-scenes operations of 
 
 ---
 
-## Requirements
-
-- Python or Python3
-- Install [Node.js](https://nodejs.org/en)
-  - It is recommended to use v20 or higher. Check your version using node -v.
-- yarn
-  - Installing yarn:
-
-```bash
-   npm install --global yarn
-```
-
-## Backend Setup Instructions
-
-### 1. Clone the Repository
-
-```bash
-git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
-cd cpsc471-project
-```
-
-### 2. Create a Virtual Environment
-
-```bash
-python3 -m venv venv
-```
-
-### 3. Activate Virtual Environment
-
-**Windows**
-
-```bash
-venv\Scripts\activate
-```
-
-**Mac**
-
-```bash
-source venv/bin/activate
-```
-
-### 4. Install Dependencies
-
-```bash
-pip install flask
-```
-
-### 5. Run the App
-
-```bash
-python app.py
-```
-
-OR
-
-```bash
-python3 app.py
-```
-
-## Frontend Setup Instructions
-
-### 1. Install all project packages
-
-```bash
-yarn install
-```
-
-### 2. Start the server
-
-```bash
-yarn start
-```
-
-## Development Instructions
+## Instructions
 
 - Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
@@ -108,22 +35,27 @@ docker compose up --build
 docker ps
 ```
 
+- There should be three Docker images with the respective container names:
+  1. cpsc471-project-frontend -> react-frontend
+  2. cpsc471-project-backend -> flask-backend
+  3. mariadb:11 -> cpsc471-project-db-1
+
 ### 4. Accessing the React frontend and Flask API
 
 - React frontend: http://localhost:3001
-- Flask backend: http://localhost:5001/api/db-test
+- Flask backend: http://localhost:5001
 
 ### 5. Running the MariaDB Image Container
 
 - `docker exec -it cpsc471-project-db-1 mariadb -u myuser -p`
-- password can be found in the `.env` file
+- The password for `myuser` can be found in the `.env` file
+- It is best to avoid using the `root` user!
 
 ### 5.1. Viewing Databases/Tables
 
 - `SHOW DATABASES;`
 - `SHOW TABLES;`
 - `DESCRIBE <table_name>;`
--
 
 ### 5.2 Switching to use a database
 
@@ -137,6 +69,86 @@ docker ps
 docker compose down
 ```
 
-- Alternatively, right click on the docker-compose.yml file and press "compose down -v"
+- Alternatively, right click on the docker-compose.yml file and press "compose down"
 
 ### Ensure that you _rebuild_ after changes to update the Docker images!
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+## Instructions to use without Docker
+
+### Requirements
+
+- Python or Python3
+- Install [Node.js](https://nodejs.org/en)
+  - It is recommended to use v20 or higher. Check your version using node -v.
+- yarn
+  - Installing yarn:
+
+```bash
+   npm install --global yarn
+```
+
+### Backend Setup Instructions
+
+#### 1. Clone the Repository
+
+```bash
+git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
+cd cpsc471-project
+```
+
+#### 2. Create a Virtual Environment
+
+```bash
+python3 -m venv venv
+```
+
+#### 3. Activate Virtual Environment
+
+**Windows**
+
+```bash
+venv\Scripts\activate
+```
+
+**Mac**
+
+```bash
+source venv/bin/activate
+```
+
+#### 4. Install Dependencies
+
+```bash
+pip install flask
+```
+
+#### 5. Run the App
+
+```bash
+python app.py
+```
+
+OR
+
+```bash
+python3 app.py
+```
+
+### Frontend Setup Instructions
+
+#### 1. Install all project packages
+
+```bash
+yarn install
+```
+
+#### 2. Start the server
+
+```bash
+yarn start
+```
