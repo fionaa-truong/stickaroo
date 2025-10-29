@@ -1,7 +1,6 @@
-/*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19-12.0.2-MariaDB, for osx10.20 (arm64)
+-- MariaDB dump 10.19-11.0.2-MariaDB, for debian-linux-gnu (aarch64)
 --
--- Host: 127.0.0.1    Database: stickaroo
+-- Host: db    Database: stickaroo
 -- ------------------------------------------------------
 -- Server version	11.8.3-MariaDB-ubu2404
 
@@ -14,7 +13,7 @@
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
 -- Table structure for table `cart`
@@ -22,10 +21,10 @@
 
 DROP TABLE IF EXISTS `cart`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `cart` (
-  `cart_id` int(11) NOT NULL,
-  `customer_id` int(11) DEFAULT NULL,
+  `cart_id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
   PRIMARY KEY (`cart_id`),
   KEY `customer_id` (`customer_id`),
   CONSTRAINT `cart_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`)
@@ -38,10 +37,8 @@ CREATE TABLE `cart` (
 
 LOCK TABLES `cart` WRITE;
 /*!40000 ALTER TABLE `cart` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `cart` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `cart_item`
@@ -49,10 +46,10 @@ commit;
 
 DROP TABLE IF EXISTS `cart_item`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `cart_item` (
   `cart_id` int(11) NOT NULL,
-  `product_id` varchar(50) NOT NULL,
+  `product_id` int(11) NOT NULL,
   `price_per_item` decimal(6,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`cart_id`,`product_id`),
@@ -68,10 +65,8 @@ CREATE TABLE `cart_item` (
 
 LOCK TABLES `cart_item` WRITE;
 /*!40000 ALTER TABLE `cart_item` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `cart_item` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `customer_order`
@@ -79,13 +74,13 @@ commit;
 
 DROP TABLE IF EXISTS `customer_order`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `customer_order` (
   `order_no` int(11) NOT NULL AUTO_INCREMENT,
   `order_date` date DEFAULT curdate(),
   `total_amount` decimal(10,2) NOT NULL,
   `status` varchar(50) DEFAULT 'ordered',
-  `customer_id` int(11) DEFAULT NULL,
+  `customer_id` int(11) NOT NULL,
   PRIMARY KEY (`order_no`),
   KEY `customer_id` (`customer_id`),
   CONSTRAINT `customer_order_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`)
@@ -98,10 +93,8 @@ CREATE TABLE `customer_order` (
 
 LOCK TABLES `customer_order` WRITE;
 /*!40000 ALTER TABLE `customer_order` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `customer_order` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `order_item`
@@ -109,10 +102,10 @@ commit;
 
 DROP TABLE IF EXISTS `order_item`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `order_item` (
   `order_no` int(11) NOT NULL,
-  `product_id` varchar(50) NOT NULL,
+  `product_id` int(11) NOT NULL,
   `item_price` decimal(10,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`order_no`,`product_id`),
@@ -128,10 +121,8 @@ CREATE TABLE `order_item` (
 
 LOCK TABLES `order_item` WRITE;
 /*!40000 ALTER TABLE `order_item` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `order_item` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `payment`
@@ -139,7 +130,7 @@ commit;
 
 DROP TABLE IF EXISTS `payment`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `payment` (
   `payment_id` int(11) NOT NULL AUTO_INCREMENT,
   `order_no` int(11) NOT NULL,
@@ -157,10 +148,8 @@ CREATE TABLE `payment` (
 
 LOCK TABLES `payment` WRITE;
 /*!40000 ALTER TABLE `payment` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `payment` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `product`
@@ -168,9 +157,9 @@ commit;
 
 DROP TABLE IF EXISTS `product`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `product` (
-  `product_id` varchar(50) NOT NULL,
+  `product_id` int(11) NOT NULL,
   `product_name` varchar(100) NOT NULL,
   `price` decimal(10,2) NOT NULL,
   `stock` int(11) NOT NULL DEFAULT 0,
@@ -188,10 +177,8 @@ CREATE TABLE `product` (
 
 LOCK TABLES `product` WRITE;
 /*!40000 ALTER TABLE `product` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `product` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `user`
@@ -199,16 +186,17 @@ commit;
 
 DROP TABLE IF EXISTS `user`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `user` (
   `user_id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_type` varchar(50) DEFAULT NULL,
-  `name` varchar(100) DEFAULT NULL,
-  `email` varchar(100) DEFAULT NULL,
+  `user_type` enum('customer','seller') NOT NULL,
+  `first_name` varchar(30) NOT NULL,
+  `last_name` varchar(30) NOT NULL,
+  `email` varchar(100) NOT NULL,
   `phone_number` varchar(20) DEFAULT NULL,
-  `password` varchar(255) DEFAULT NULL,
+  `password` varchar(100) NOT NULL,
   PRIMARY KEY (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -217,13 +205,8 @@ CREATE TABLE `user` (
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-set autocommit=0;
-INSERT INTO `user` VALUES
-(1,'seller','John','john@example.com','123-456-7890','123'),
-(2,'customer','Olivia','olivia@example.com','987-654-3210','456');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 
 --
 -- Table structure for table `user_address`
@@ -231,7 +214,7 @@ commit;
 
 DROP TABLE IF EXISTS `user_address`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `user_address` (
   `user_id` int(11) NOT NULL,
   `address` varchar(255) NOT NULL,
@@ -246,10 +229,8 @@ CREATE TABLE `user_address` (
 
 LOCK TABLES `user_address` WRITE;
 /*!40000 ALTER TABLE `user_address` DISABLE KEYS */;
-set autocommit=0;
 /*!40000 ALTER TABLE `user_address` ENABLE KEYS */;
 UNLOCK TABLES;
-commit;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -258,6 +239,6 @@ commit;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-10-28 21:29:42
+-- Dump completed on 2025-10-29  5:48:46
