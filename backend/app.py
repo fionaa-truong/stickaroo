@@ -85,6 +85,55 @@ def add_user():
 def add_user_page():
     return render_template("add_user.html")
 
+
+@app.route("/products")
+def products():
+    try:
+        result = database.session.execute(text("SELECT * FROM `product`")).mappings().all()
+        return {"products": [dict(r) for r in result]}
+    except Exception as e:
+            return {"error": str(e)}, 500
+
+@app.route("/products", methods=["POST"])
+def add_product(): 
+    try: 
+        # data = request.get_json()
+        # product_id = data.get("product_id")
+        # name = data.get("name")
+        # price = data.get("price")
+        # stock = data.get("stock")
+        # imageURL = data.get("imageURL")
+        # seller_id = data.get("seller_id")
+
+        name = request.form.get("name")
+        price = request.form.get("price")
+        stock = request.form.get("stock")
+        imageURL = request.form.get("imageURL")
+        
+        if not name or not price or not imageURL:
+             return {"error": "Missing required fields: name, price and/or image URL"}, 400
+        
+        query = text("""
+            INSERT INTO product (name, price, stock, imageURL)
+            VALUES (:name, :price, :stock, :imageURL)
+                     """)   
+        
+        database.session.execute(query, {
+            "name": name,
+            "price": price,
+            "stock": stock,
+            "imageURL": imageURL,
+        }
+        )
+        database.session.commit()
+        return {"message": "Product added successfully!"}, 201
+    except Exception as e:
+            return {"error": str(e)}, 500
+
+@app.route("/add-product", methods=["GET"])
+def add_product_page():
+    return render_template("add_product.html")
+
 @app.route("/hello")
 def hello_world():
     return "<p>Hello, World!</p>"
