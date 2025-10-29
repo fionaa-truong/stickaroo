@@ -80,7 +80,7 @@ def add_user():
         return {"error": str(e)}, 500
 
 
-
+# web page to insert data into user table
 @app.route("/add-user", methods=["GET"])
 def add_user_page():
     return render_template("add_user.html")
