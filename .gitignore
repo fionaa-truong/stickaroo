@@ -3,6 +3,7 @@
 /backend/.venv
 /backend/venv
 /venv
+/.idea
 
 /.pnp
 .pnp.js
