@@ -74,9 +74,12 @@ docker compose down
 ### Ensure that you _rebuild_ after changes to update the Docker images!
 
 ```bash
-docker compose down -v
-docker compose up --build
+docker compose down
+docker compose up
 ```
+
+- DO NOT use the `-v` flag unless you want to _wipe_ the database
+- Changing Flask code DOES NOT require the `--build` flag
 
 ## Instructions to use without Docker
 
