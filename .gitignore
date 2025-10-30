@@ -1,10 +1,15 @@
-/frontend/node_modules
+# backend
 /backend/__pycache__
 /backend/.venv
 /backend/venv
 /venv
-/.idea
 
+
+# frontend
+/frontend/node_modules
+/frontend/.next
+
+/.idea
 /.pnp
 .pnp.js
 
