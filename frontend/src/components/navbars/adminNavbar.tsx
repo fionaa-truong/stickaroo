@@ -1,0 +1,39 @@
+import Image from "next/image";
+import Link from "next/link";
+
+export default function AdminNavbar() {
+  return (
+    <div className="relative flex w-full items-center justify-between border-b border-[#CACACA] py-7">
+      <Link
+        href="/"
+        className="text-cherry-blossom absolute left-1/2 -translate-x-1/2 transform text-5xl font-bold hover:scale-105"
+      >
+        Stickaroo
+      </Link>
+
+      <div className="ml-auto flex gap-8 pr-10">
+        <Image
+          src="/icons/grid.svg"
+          alt="Grid Icon"
+          width={30}
+          height={30}
+          className="hover:scale-110"
+        />
+        <Image
+          src="/icons/person.svg"
+          alt="Account Icon"
+          width={22}
+          height={22}
+          className="hover:scale-110"
+        />
+        <Image
+          src="/icons/logout.svg"
+          alt="Log out Icon"
+          width={22}
+          height={22}
+          className="hover:scale-110"
+        />
+      </div>
+    </div>
+  );
+}

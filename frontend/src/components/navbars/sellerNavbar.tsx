@@ -1,0 +1,46 @@
+import Image from "next/image";
+import Link from "next/link";
+
+export default function SellerNavbar() {
+  return (
+    <div className="relative flex w-full items-center border-b border-[#CACACA] py-6">
+      <Link
+        href="/"
+        className="text-cherry-blossom absolute left-1/2 -translate-x-1/2 transform text-5xl font-bold transition-transform hover:scale-105"
+      >
+        Stickaroo
+      </Link>
+
+      <div className="ml-auto flex items-center gap-8 pr-10">
+        <Image
+          src="/icons/orders.svg"
+          alt="Orders Icon"
+          width={30}
+          height={30}
+          className="transition-transform hover:scale-110"
+        />
+        <Image
+          src="/icons/tag.svg"
+          alt="Tag Icon"
+          width={26}
+          height={26}
+          className="transition-transform hover:scale-110"
+        />
+        <Image
+          src="/icons/person.svg"
+          alt="Account Icon"
+          width={22}
+          height={22}
+          className="transition-transform hover:scale-110"
+        />
+        <Image
+          src="/icons/logout.svg"
+          alt="Log out Icon"
+          width={22}
+          height={22}
+          className="transition-transform hover:scale-110"
+        />
+      </div>
+    </div>
+  );
+}
