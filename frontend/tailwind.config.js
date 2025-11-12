@@ -17,6 +17,7 @@ module.exports = {
         taffy: "#E8A0BF",
         rose: "#CA8787",
         magenta: "#E0AED0",
+        lavender: "E5D9F2",
         lilac: "#BEAEE2",
         mauve: "#AC87C5",
         "grape-jelly": "#756AB6",
