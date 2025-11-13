@@ -1,12 +1,7 @@
-import CustomerNavbar from "../components/navbars/customerNavbar";
-import AdminNavbar from "../components/navbars/adminNavbar";
-import SellerNavbar from "../components/navbars/sellerNavbar";
-import ViewUser from "./admin/view-users/page";
+import Link from "next/link";
 
 // temp landing page
 // TODO: replace temporary components with customer landing page
-// TODO: different navbars depending on the user type
-
 // TODO: Landing page steps
 // 1. use a 3 column grid
 // 2. create a card component that takes in props (image src, product name, seller, price) and cart icon (static)
@@ -15,10 +10,9 @@ import ViewUser from "./admin/view-users/page";
 export default function Home() {
   return (
     <div className="flex flex-col">
-      <CustomerNavbar />
-      {/* <AdminNavbar />
-      <SellerNavbar /> */}
-      <ViewUser />
+      {/* TEMP navigation*/}
+      <Link href="/admin/view-users">view users</Link>
+      <Link href="/sign-up">sign up</Link>
     </div>
   );
 }
