@@ -2,7 +2,7 @@ import mariadb
 import os
 from flask_sqlalchemy import SQLAlchemy
 
-database = SQLAlchemy();
+database = SQLAlchemy()
 
 def get_connection():
     return mariadb.connect(
