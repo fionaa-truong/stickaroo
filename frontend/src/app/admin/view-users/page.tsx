@@ -163,11 +163,12 @@ export default function ViewUser() {
         </div>
       </div>
 
-      {/* Pass in the respective columns and data to the DataTable component */}
-      <DataTable columns={columns} data={filteredUsers} />
-
-      {filteredUsers.length === 0 && (
-        <div className="text-center text-lg text-red-600">
+      {/* If there are valid users after filter, display the table, passing in the respective columns and data to the DataTable component.
+          Otherwise, display an error message to inidcate that no valid users were found */}
+      {filteredUsers.length > 0 ? (
+        <DataTable columns={columns} data={filteredUsers} />
+      ) : (
+        <div className="mt-40 text-center text-2xl text-red-600">
           No users found matching the selected filters!
         </div>
       )}
