@@ -54,24 +54,24 @@ export default function Signup() {
 
             <h1 className="text-magenta text-2xl font-medium text-center">Register for Stickaroo</h1>
 
-            <p>{userFname}</p>
+            {/* <p>{userFname}</p> */}
             <div className="bg-baby-pink rounded-md shadow-md shadow-rose p-6 w-full max-w-screen-md">
                 <div className="flex justify-center gap-4">
                     <label className="text-taffy flex items-center gap-1">
                         Customer
-                        <input className="accent-taffy" type="radio" name="userSelect" value={"Customer"} onChange={() => setType("Customer")}></input>
+                        <input className="accent-taffy" type="radio" name="userSelect" value={"Customer"} onChange={() => setType("Customer")} checked={typeUser === "Customer"}></input>
                     </label>
             
 
                     <label className="text-taffy flex items-center gap-1">
                         Seller
-                        <input className="accent-taffy " type="radio" name="userSelect" value={"Seller"} onChange={() => setType("Seller")}></input>
+                        <input className="accent-taffy " type="radio" name="userSelect" value={"Seller"} onChange={() => setType("Seller")} checked={typeUser === "Seller"}></input>
                     </label>
                     
 
                     <label className="text-taffy flex items-center gap-1">
                         Admin
-                        <input className="accent-taffy" type="radio" name="userSelect" value={"Admin"} onChange={() => setType("Admin")}></input>
+                        <input className="accent-taffy" type="radio" name="userSelect" value={"Admin"} onChange={() => setType("Admin")} checked={typeUser === "Admin"}></input>
                     </label>
 
                 
