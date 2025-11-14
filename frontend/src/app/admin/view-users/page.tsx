@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewUser() {
@@ -49,17 +49,67 @@ export default function ViewUser() {
     },
   ];
 
-  const [selectedUserType, setSelectedUserType] = useState("");
+  // set default states for user type, user ID, and sorting mechanism
+  const [selectedUserType, setSelectedUserType] = useState("allTypes");
+  const [selectedUserID, setSelectedUserID] = useState("allIDs");
+  const [selectedSort, setSelectedSort] = useState("ascendingID");
+
+  // filter and/or sort based on selections
+  const filteredUsers = useMemo(() => {
+    let filtered = users;
+
+    if (selectedUserType !== "allTypes") {
+      filtered = filtered.filter(
+        (user) =>
+          user.user_type.toLowerCase() === selectedUserType.toLocaleLowerCase()
+      );
+    }
+
+    if (selectedUserID !== "allIDs") {
+      filtered = filtered.filter(
+        (user) => user.user_id.toString() === selectedUserID
+      );
+    }
+
+    filtered = [...filtered].sort((a, b) => {
+      switch (selectedSort) {
+        case "ascendingID":
+          return a.user_id - b.user_id;
+        case "descendingID":
+          return b.user_id - a.user_id;
+        case "firstName":
+          return a.first_name.localeCompare(b.first_name);
+        case "lastName":
+          return a.last_name.localeCompare(b.last_name);
+        case "email":
+          return a.email.localeCompare(b.email);
+        case "number":
+          return a.phone_number.localeCompare(b.phone_number);
+        default:
+          return 0;
+      }
+    });
+
+    return filtered;
+  }, [users, selectedUserType, selectedUserID, selectedSort]);
+
+  const userIDs = useMemo(() => {
+    const ids = users.map((user) => user.user_id.toString());
+    return [...new Set(ids)]; // remove duplicates
+  }, [users]);
+
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
         View Users
       </h1>
       {/* Drop downs for filtering */}
-      <div className="flex flex-row justify-center gap-20">
+      <div className="flex flex-row justify-center gap-28">
         {/* Filter by user type*/}
         <div className="flex flex-col gap-2">
           <p className="text-lg font-semibold text-magenta">User Type</p>
+
+          {/* Drop down menu to select user types from */}
           <select
             className="rounded-lg border border-grape-jelly bg-lavender px-3 py-2 text-grape-jelly drop-shadow-md"
             value={selectedUserType}
@@ -75,24 +125,33 @@ export default function ViewUser() {
         {/* Filter by user ID */}
         <div className="flex flex-col gap-2">
           <p className="text-lg font-semibold text-magenta">User ID</p>
+
+          {/* Drop down menu to select user ID's from */}
           <select
             className="rounded-lg border border-grape-jelly bg-lavender px-3 py-2 text-grape-jelly drop-shadow-md"
-            value={selectedUserType}
-            onChange={(e) => setSelectedUserType(e.target.value)}
+            value={selectedUserID}
+            onChange={(e) => setSelectedUserID(e.target.value)}
           >
-            <option value="allID">All User IDs</option>
+            <option value="allIDs">All User IDs</option>
             {/* Dynamically retrieve user ids*/}
-            <option value="123">123</option>
+            {userIDs.map((id) => (
+              <option key={id} value={id}>
+                {" "}
+                {id}
+              </option>
+            ))}
           </select>
         </div>
 
         {/* Sorting patterns */}
         <div className="flex flex-col gap-2">
           <p className="text-lg font-semibold text-magenta">Sort By</p>
+
+          {/* Drop down menu to select sorting pattern */}
           <select
             className="rounded-lg border border-grape-jelly bg-lavender px-3 py-2 text-grape-jelly drop-shadow-md"
-            value={selectedUserType}
-            onChange={(e) => setSelectedUserType(e.target.value)}
+            value={selectedSort}
+            onChange={(e) => setSelectedSort(e.target.value)}
           >
             <option value="ascendingID">Ascending ID</option>
             <option value="descendingID">Descending ID</option>
@@ -104,7 +163,14 @@ export default function ViewUser() {
         </div>
       </div>
 
-      <DataTable columns={columns} data={users} />
+      {/* Pass in the respective columns and data to the DataTable component */}
+      <DataTable columns={columns} data={filteredUsers} />
+
+      {filteredUsers.length === 0 && (
+        <div className="text-center text-lg text-red-600">
+          No users found matching the selected filters!
+        </div>
+      )}
     </div>
   );
 }
