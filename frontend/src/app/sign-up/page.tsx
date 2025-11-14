@@ -116,7 +116,7 @@ export default function Signup() {
                 </div>
 
                 <div className="flex justify-center mt-5">
-                    <button className="bg-lavender shadow-sm shadow-grape-jelly p-2 rounded-md" onClick={handleSignup}>Create Account</button>
+                    <button className="bg-lavender shadow-sm shadow-grape-jelly p-2 rounded-md hover:bg-magenta ease-in-out duration-150" onClick={handleSignup}>Create Account</button>
                 </div>
                     
 
