@@ -13,6 +13,7 @@ export default function Home() {
       {/* TEMP navigation*/}
       <Link href="/admin/view-users">view users</Link>
       <Link href="/sign-up">sign up</Link>
+      <Link href="/admin/view-products">view products</Link>
     </div>
   );
 }

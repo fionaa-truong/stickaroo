@@ -52,7 +52,7 @@ export default function ViewUser() {
   // set default states for user type, user ID, and sorting mechanism
   const [selectedUserType, setSelectedUserType] = useState("allTypes");
   const [selectedUserID, setSelectedUserID] = useState("allIDs");
-  const [selectedSort, setSelectedSort] = useState("ascendingID");
+  const [selectedSort, setSelectedSort] = useState("ascID");
 
   // filter and/or sort based on selections
   const filteredUsers = useMemo(() => {
@@ -73,13 +73,13 @@ export default function ViewUser() {
 
     filtered = [...filtered].sort((a, b) => {
       switch (selectedSort) {
-        case "ascendingID":
+        case "ascID":
           return a.user_id - b.user_id;
-        case "descendingID":
+        case "descID":
           return b.user_id - a.user_id;
-        case "firstName":
+        case "fName":
           return a.first_name.localeCompare(b.first_name);
-        case "lastName":
+        case "lName":
           return a.last_name.localeCompare(b.last_name);
         case "email":
           return a.email.localeCompare(b.email);
@@ -153,10 +153,10 @@ export default function ViewUser() {
             value={selectedSort}
             onChange={(e) => setSelectedSort(e.target.value)}
           >
-            <option value="ascendingID">Ascending ID</option>
-            <option value="descendingID">Descending ID</option>
-            <option value="firstName">First Name</option>
-            <option value="lastName">Last Name</option>
+            <option value="ascID">Ascending ID</option>
+            <option value="descID">Descending ID</option>
+            <option value="fName">First Name</option>
+            <option value="lName">Last Name</option>
             <option value="email">Email</option>
             <option value="number">Phone Number</option>
           </select>
