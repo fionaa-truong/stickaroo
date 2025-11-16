@@ -50,7 +50,7 @@ export default function ViewOrder() {
     },
   ];
 
-  // set default states for user type, user ID, and sorting mechanism
+  // set default states for customer, status, date, and sorting mechanism
   const [selectedCustomer, setSelectedCustomer] = useState("allCustomers");
   const [selectedStatus, setSelectedStatus] = useState("allStatus");
   const [selectedDate, setSelectedDate] = useState("allDates");
@@ -134,7 +134,7 @@ export default function ViewOrder() {
         <div className="flex flex-col gap-2">
           <p className="text-lg font-semibold text-magenta">Customer</p>
 
-          {/* Drop down menu to select orders from */}
+          {/* Drop down menu to select customers from */}
           <select
             className="rounded-lg border border-grape-jelly bg-lavender px-3 py-2 text-grape-jelly drop-shadow-md"
             value={selectedCustomer}
@@ -208,7 +208,7 @@ export default function ViewOrder() {
           columns={columns}
           data={filteredOrders.map((order) => ({
             ...order,
-            customer: order.customer_name, // map customer column
+            customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
           }))}
         />
       ) : (
