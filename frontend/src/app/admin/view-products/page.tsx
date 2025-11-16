@@ -63,7 +63,7 @@ export default function ViewProducts() {
   const [selectedSort, setSelectedSort] = useState("ascProdID");
 
   // filter and/or sort based on selections
-  const filteredproducts = useMemo(() => {
+  const filteredProducts = useMemo(() => {
     let filtered = products;
 
     if (selectedSeller !== "allSellers") {
@@ -125,7 +125,7 @@ export default function ViewProducts() {
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
-        View products
+        View Products
       </h1>
       {/* Drop downs for filtering */}
       <div className="flex flex-row justify-center gap-28">
@@ -193,8 +193,8 @@ export default function ViewProducts() {
 
       {/* If there are valid products after filter, display the table, passing in the respective columns and data to the DataTable component.
           Otherwise, display an error message to inidcate that no valid products were found */}
-      {filteredproducts.length > 0 ? (
-        <DataTable columns={columns} data={filteredproducts} />
+      {filteredProducts.length > 0 ? (
+        <DataTable columns={columns} data={filteredProducts} />
       ) : (
         <div className="mt-40 text-center text-2xl text-red-600">
           No products found matching the selected filters!
