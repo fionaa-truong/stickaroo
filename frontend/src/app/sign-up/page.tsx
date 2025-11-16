@@ -46,7 +46,7 @@ export default function Signup() {
   return (
     <div className="flex h-screen flex-col overflow-y-hidden">
       <div className="flex flex-1 flex-col items-center gap-5 p-5">
-        <h1 className="animate-gradient my4 bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-4xl font-extrabold text-transparent">
+        <h1 className="animate-gradient my-4 bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-4xl font-extrabold text-transparent">
           Register for Stickaroo
         </h1>
 
