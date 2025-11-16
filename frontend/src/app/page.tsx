@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 // temp landing page
+// TODO: Think about if the customer/seller should display the name AND ID or just ID
 // TODO: replace temporary components with customer landing page
 // TODO: Landing page steps
 // 1. use a 3 column grid
@@ -18,8 +19,8 @@ export default function Home() {
       <Link href="/admin/view-users">view users</Link>
       <Link href="/admin/view-orders">view orders</Link>
       <Link href="/admin/view-order-items">view order items</Link>
-      {/* <Link href="/admin/view-carts">view carts</Link>
-      <Link href="/admin/view-cart-items">view cart items</Link> */}
+      <Link href="/admin/view-carts">view carts</Link>
+      <Link href="/admin/view-cart-items">view cart items</Link>
 
       <h1 className="text-2xl text-red-500">CUSTOMER</h1>
       {/* <Link href="/cart">view user cart</Link>

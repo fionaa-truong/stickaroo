@@ -4,43 +4,48 @@ import { useState, useMemo } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewOrderItems() {
-  const columns = ["product_ID", "seller", "item_price", "qty"];
+  const columns = ["product_ID", "seller_id", "seller", "item_price", "qty"];
 
   // temp hard coded users
   const order_items = [
     {
       product_ID: 101,
+      seller_id: 1,
       seller: "TechStore",
       item_price: 999.99,
       qty: 1,
     },
     {
       product_ID: 102,
+      seller_id: 1,
       seller: "TechStore",
       item_price: 29.99,
       qty: 2,
     },
     {
       product_ID: 201,
+      seller_id: 2,
       seller: "MobileHub",
       item_price: 699.99,
       qty: 1,
     },
     {
       product_ID: 301,
+      seller_id: 3,
       seller: "AudioWorld",
       item_price: 149.99,
       qty: 3,
     },
     {
       product_ID: 401,
+      seller_id: 1,
       seller: "TechStore",
       item_price: 449.99,
       qty: 2,
     },
   ];
 
-  // set default states for user type, user ID, and sorting mechanism
+  // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
   const [selectedSeller, setSelectedSeller] = useState("allSellers");
   const [selectedSort, setSelectedSort] = useState("ascProdID");
@@ -57,7 +62,7 @@ export default function ViewOrderItems() {
 
     if (selectedSeller !== "allSellers") {
       filtered = filtered.filter(
-        (item) => item.seller.toLowerCase() === selectedSeller.toLowerCase()
+        (item) => item.seller_id.toString() === selectedSeller
       );
     }
 
@@ -67,9 +72,9 @@ export default function ViewOrderItems() {
           return a.product_ID - b.product_ID;
         case "descProdID":
           return b.product_ID - a.product_ID;
-        case "ascSeller":
+        case "descSellerID":
           return a.seller.localeCompare(b.seller);
-        case "descSeller":
+        case "ascSellerID":
           return b.seller.localeCompare(a.seller);
         case "ascItemPrice":
           return a.item_price - b.item_price;
@@ -93,8 +98,11 @@ export default function ViewOrderItems() {
   }, [order_items]);
 
   const sellers = useMemo(() => {
-    const sellerNames = order_items.map((item) => item.seller);
-    return [...new Set(sellerNames)]; // remove duplicates
+    const sellerList = order_items.map((item) => ({
+      seller_id: item.seller_id,
+      seller: item.seller,
+    }));
+    return [...new Map(sellerList.map((s) => [s.seller_id, s])).values()];
   }, [order_items]);
 
   return (
@@ -133,8 +141,11 @@ export default function ViewOrderItems() {
           >
             <option value="allSellers">All Sellers</option>
             {sellers.map((seller) => (
-              <option key={seller} value={seller}>
-                {seller}
+              <option
+                key={seller.seller_id}
+                value={seller.seller_id.toString()}
+              >
+                {seller.seller_id} - {seller.seller}
               </option>
             ))}
           </select>
@@ -162,10 +173,16 @@ export default function ViewOrderItems() {
         </div>
       </div>
 
-      {/* If there are valid orders after filter, display the table, passing in the respective columns and data to the DataTable component.
+      {/* If there are valid order items after filter, display the table, passing in the respective columns and data to the DataTable component.
           Otherwise, display an error message to inidcate that no valid orders were found */}
       {filteredOrderItems.length > 0 ? (
-        <DataTable columns={columns} data={filteredOrderItems} />
+        <DataTable
+          columns={columns}
+          data={filteredOrderItems.map((item) => ({
+            ...item,
+            seller: `${item.seller_id} - ${item.seller}`,
+          }))}
+        />
       ) : (
         <div className="mt-40 text-center text-2xl text-red-600">
           No order items found matching the selected filters!

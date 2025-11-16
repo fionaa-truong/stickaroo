@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import DataTable from "../../../components/dataTable";
 
+// TODO: LINK WITH ORDER ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
+
 export default function ViewOrder() {
   const columns = ["order_num", "order_date", "total", "status", "customer"];
 
