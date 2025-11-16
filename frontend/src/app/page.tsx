@@ -13,7 +13,7 @@ export default function Home() {
     <div className="flex flex-col items-center justify-center">
       {/* TEMP navigation*/}
       <Link href="/sign-up">sign up</Link>
-      {/* <Link href="/log-in">log in</Link> */}
+      <Link href="/sign-in">sign in</Link>
 
       <h1 className="text-2xl text-red-500">ADMIN</h1>
       <Link href="/admin/view-users">view users</Link>
