@@ -14,6 +14,7 @@ export default function Home() {
       {/* TEMP navigation*/}
       <Link href="/sign-up">sign up</Link>
       <Link href="/sign-in">sign in</Link>
+      <Link href="/account">account</Link>
 
       <h1 className="text-2xl text-red-500">ADMIN</h1>
       <Link href="/admin/view-users">view users</Link>
@@ -23,15 +24,15 @@ export default function Home() {
       <Link href="/admin/view-cart-items">view cart items</Link>
 
       <h1 className="text-2xl text-red-500">CUSTOMER</h1>
-      {/* <Link href="/cart">view user cart</Link>
+      <Link href="/cart">view user cart</Link>
       <Link href="/checkout">checkout</Link>
       <Link href="/order-list">view order list</Link>
-      <Link href="/order">view order</Link> */}
+      <Link href="/order">view order</Link>
 
       <h1 className="text-2xl text-red-500">SELLER</h1>
-      {/* <Link href="/seller/view-orders">view orders</Link>
+      <Link href="/seller/view-orders">view orders</Link>
       <Link href="/seller/view-order-items">view order items</Link>
-      <Link href="/seller/dashboard">dashboard</Link> */}
+      <Link href="/seller/dashboard">dashboard</Link>
     </div>
   );
 }
