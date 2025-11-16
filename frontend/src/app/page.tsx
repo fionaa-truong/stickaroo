@@ -17,8 +17,8 @@ export default function Home() {
       <h1 className="text-2xl text-red-500">ADMIN</h1>
       <Link href="/admin/view-users">view users</Link>
       <Link href="/admin/view-orders">view orders</Link>
-      {/* <Link href="/admin/view-order-items">view order items</Link>
-      <Link href="/admin/view-carts">view carts</Link>
+      <Link href="/admin/view-order-items">view order items</Link>
+      {/* <Link href="/admin/view-carts">view carts</Link>
       <Link href="/admin/view-cart-items">view cart items</Link> */}
 
       <h1 className="text-2xl text-red-500">CUSTOMER</h1>
