@@ -1,25 +1,73 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState, useRef, useEffect } from "react";
 
 export default function AdminNavbar() {
+  const [gridOpen, setGridOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const adminTables = [
+    { name: "View Users", href: "/admin/view-users" },
+    { name: "View Products", href: "/admin/view-products" },
+    { name: "View Orders", href: "/admin/view-orders" },
+    { name: "View Order Items", href: "/admin/view-order-items" },
+    { name: "View Carts", href: "/admin/view-carts" },
+    { name: "View Cart Items", href: "/admin/view-cart-items" },
+  ];
+
+  useEffect(() => {
+    function handleOuterClick(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setGridOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOuterClick);
+    return () => document.removeEventListener("mousedown", handleOuterClick);
+  }, []);
+
   return (
-    <div className="relative flex w-full items-center justify-between border-b border-[#CACACA] py-7">
+    <div className="relative flex w-full items-center justify-between border-b border-[#CACACA] px-10 py-7">
       <Link
         href="/"
-        className="absolute left-1/2 -translate-x-1/2 transform text-5xl font-bold text-cherry-blossom hover:scale-105"
+        className="absolute left-1/2 -translate-x-1/2 text-5xl font-bold text-cherry-blossom hover:scale-105"
       >
         Stickaroo
       </Link>
 
-      <div className="ml-auto flex gap-8 pr-10">
-        {/* Drop down to choose between different admin tables */}
-        <Image
-          src="/icons/grid.svg"
-          alt="Grid Icon"
-          width={30}
-          height={30}
-          className="hover:scale-110"
-        />
+      <div className="ml-auto flex items-center gap-8" ref={dropdownRef}>
+        <div className="relative">
+          <button onClick={() => setGridOpen(!gridOpen)}>
+            <Image
+              src="/icons/grid.svg"
+              alt="Grid Icon"
+              width={30}
+              height={30}
+              className="pt-1 hover:scale-110"
+            />
+          </button>
+
+          {gridOpen && (
+            <div className="absolute left-1/2 z-50 mt-2 w-48 -translate-x-1/2 rounded-lg border border-grape-jelly bg-lilac shadow-lg">
+              {adminTables.map((table, idx) => (
+                <Link
+                  key={idx}
+                  href={table.href}
+                  className="block border-b border-grape-jelly/50 px-4 py-2 text-white hover:bg-mauve"
+                  onClick={() => setGridOpen(false)}
+                >
+                  {table.name}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
         <Link href="/account">
           <Image
             src="/icons/person.svg"
@@ -29,6 +77,7 @@ export default function AdminNavbar() {
             className="hover:scale-110"
           />
         </Link>
+
         <Link href="/sign-out">
           <Image
             src="/icons/logout.svg"
