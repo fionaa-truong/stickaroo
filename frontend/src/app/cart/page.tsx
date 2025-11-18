@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+// TODO: figure out how to make the receipt grow dynamically
+// last choice is to manually create the receipt as a coded svg
+
 export default function Cart() {
   const [user, setUser] = useState<any>(null);
   const [items, setItems] = useState([
@@ -52,7 +55,7 @@ export default function Cart() {
 
   return (
     <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-5 bg-center pt-10">
-      <h1 className="animate-gradient w-full bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-3xl font-extrabold text-transparent">
+      <h1 className="animate-gradient mb-5 w-full bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-3xl font-extrabold text-transparent">
         Your Shopping Cart
       </h1>
 

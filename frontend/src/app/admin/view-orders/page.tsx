@@ -130,6 +130,7 @@ export default function ViewOrders() {
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
         View Orders
       </h1>
+
       {/* Drop downs for filtering */}
       <div className="flex flex-row justify-center gap-28">
         {/* Filter by customer */}
