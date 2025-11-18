@@ -3,6 +3,7 @@ interface TableProps {
   data?: Record<string, any>[];
 }
 
+// TODO: maybe make table just fit content instead of fixing it to 3/4 of the page
 export default function DataTable({ columns, data }: TableProps) {
   return (
     <div className="flex justify-center">

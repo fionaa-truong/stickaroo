@@ -5,7 +5,7 @@ import DataTable from "../../../components/dataTable";
 
 // TODO: LINK WITH ORDER ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
 
-export default function ViewOrder() {
+export default function ViewOrders() {
   const columns = ["order_num", "order_date", "total", "status", "customer"];
 
   // temp hard coded users

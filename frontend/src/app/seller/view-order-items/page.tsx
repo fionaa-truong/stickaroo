@@ -1,9 +1,136 @@
-export default function OrderItems() {
+"use client";
+
+import { useState, useMemo } from "react";
+import DataTable from "../../../components/dataTable";
+
+export default function ViewOrderItems() {
+  const columns = ["product_ID", "item_price", "qty"];
+
+  // temp hard coded users
+  const order_items = [
+    {
+      product_ID: 101,
+      item_price: 999.99,
+      qty: 1,
+    },
+    {
+      product_ID: 102,
+      item_price: 29.99,
+      qty: 2,
+    },
+    {
+      product_ID: 201,
+      item_price: 699.99,
+      qty: 1,
+    },
+    {
+      product_ID: 301,
+      item_price: 149.99,
+      qty: 3,
+    },
+    {
+      product_ID: 401,
+      item_price: 449.99,
+      qty: 2,
+    },
+  ];
+
+  // set default states for product, seller, and sorting mechanism
+  const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
+  const [selectedSort, setSelectedSort] = useState("ascProdID");
+
+  // filter and/or sort based on selections
+  const filteredOrderItems = useMemo(() => {
+    let filtered = order_items;
+
+    if (selectedProductID !== "allProductIDs") {
+      filtered = filtered.filter(
+        (item) => item.product_ID.toString() === selectedProductID
+      );
+    }
+
+    filtered = [...filtered].sort((a, b) => {
+      switch (selectedSort) {
+        case "ascProdID":
+          return a.product_ID - b.product_ID;
+        case "descProdID":
+          return b.product_ID - a.product_ID;
+        case "ascItemPrice":
+          return a.item_price - b.item_price;
+        case "descItemPrice":
+          return b.item_price - a.item_price;
+        case "ascQty":
+          return a.qty - b.qty;
+        case "descQty":
+          return b.qty - a.qty;
+        default:
+          return 0;
+      }
+    });
+
+    return filtered;
+  }, [order_items, selectedProductID, selectedSort]);
+
+  const productIDs = useMemo(() => {
+    const ids = order_items.map((item) => item.product_ID);
+    return [...new Set(ids)]; // remove duplicates
+  }, [order_items]);
+
   return (
-    <div>
-      <h1 className="animate-gradient my-8 bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-4xl font-extrabold text-transparent">
+    <div className="my-8 flex flex-col gap-10">
+      <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
         View Order Items
       </h1>
+      {/* Drop downs for filtering */}
+      <div className="flex flex-row justify-center gap-28">
+        {/* Filter by product id */}
+        <div className="flex flex-col gap-2">
+          <p className="text-lg font-semibold text-magenta">Product ID</p>
+
+          {/* Drop down menu to select product id's from */}
+          <select
+            className="rounded-lg border border-grape-jelly bg-lavender px-3 py-2 text-grape-jelly drop-shadow-md"
+            value={selectedProductID}
+            onChange={(e) => setSelectedProductID(e.target.value)}
+          >
+            <option value="allProductIDs">All Product IDs</option>
+            {productIDs.map((id) => (
+              <option key={id} value={id.toString()}>
+                {id}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Sorting patterns */}
+        <div className="flex flex-col gap-2">
+          <p className="text-lg font-semibold text-magenta">Sort By</p>
+
+          {/* Drop down menu to select sorting pattern */}
+          <select
+            className="rounded-lg border border-grape-jelly bg-lavender px-3 py-2 text-grape-jelly drop-shadow-md"
+            value={selectedSort}
+            onChange={(e) => setSelectedSort(e.target.value)}
+          >
+            <option value="ascProdID">Ascending Product ID</option>
+            <option value="descProdID">Descending Product ID</option>
+            <option value="ascItemPrice">Ascending Item Price</option>
+            <option value="descItemPrice">Descending Item Price</option>
+            <option value="ascQty">Ascending Quantity</option>
+            <option value="descQty">Descending Quantity</option>
+          </select>
+        </div>
+      </div>
+
+      {/* If there are valid order items after filter, display the table, passing in the respective columns and data to the DataTable component.
+          Otherwise, display an error message to inidcate that no valid orders were found */}
+      {filteredOrderItems.length > 0 ? (
+        <DataTable columns={columns} data={filteredOrderItems} />
+      ) : (
+        <div className="mt-40 text-center text-2xl text-red-600">
+          No order items found matching the selected filters!
+        </div>
+      )}
     </div>
   );
 }
