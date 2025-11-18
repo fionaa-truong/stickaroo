@@ -12,6 +12,7 @@ export default function AdminNavbar() {
       </Link>
 
       <div className="ml-auto flex gap-8 pr-10">
+        {/* Drop down to choose between different admin tables */}
         <Image
           src="/icons/grid.svg"
           alt="Grid Icon"
@@ -19,13 +20,15 @@ export default function AdminNavbar() {
           height={30}
           className="hover:scale-110"
         />
-        <Image
-          src="/icons/person.svg"
-          alt="Account Icon"
-          width={22}
-          height={22}
-          className="hover:scale-110"
-        />
+        <Link href="/account">
+          <Image
+            src="/icons/person.svg"
+            alt="Account Icon"
+            width={22}
+            height={22}
+            className="hover:scale-110"
+          />
+        </Link>
         <Link href="/sign-out">
           <Image
             src="/icons/logout.svg"

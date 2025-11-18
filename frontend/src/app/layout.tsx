@@ -28,8 +28,8 @@ export default function RootLayout({
     <html lang="en" className={`${outfit.variable}`}>
       <body className="font-outfit antialiased">
         <CustomerNavbar />
-        {/* <AdminNavbar />
-      <SellerNavbar /> */}
+        <AdminNavbar />
+        <SellerNavbar />
         {children}
       </body>
     </html>

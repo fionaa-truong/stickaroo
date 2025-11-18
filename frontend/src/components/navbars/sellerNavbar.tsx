@@ -12,27 +12,33 @@ export default function SellerNavbar() {
       </Link>
 
       <div className="ml-auto flex items-center gap-8 pr-10">
-        <Image
-          src="/icons/orders.svg"
-          alt="Orders Icon"
-          width={30}
-          height={30}
-          className="transition-transform hover:scale-110"
-        />
-        <Image
-          src="/icons/tag.svg"
-          alt="Tag Icon"
-          width={26}
-          height={26}
-          className="transition-transform hover:scale-110"
-        />
-        <Image
-          src="/icons/person.svg"
-          alt="Account Icon"
-          width={22}
-          height={22}
-          className="transition-transform hover:scale-110"
-        />
+        <Link href="/seller/view-orders">
+          <Image
+            src="/icons/orders.svg"
+            alt="Orders Icon"
+            width={30}
+            height={30}
+            className="transition-transform hover:scale-110"
+          />
+        </Link>
+        <Link href="/seller/dashboard">
+          <Image
+            src="/icons/tag.svg"
+            alt="Tag Icon"
+            width={26}
+            height={26}
+            className="transition-transform hover:scale-110"
+          />
+        </Link>
+        <Link href="/account">
+          <Image
+            src="/icons/person.svg"
+            alt="Account Icon"
+            width={22}
+            height={22}
+            className="transition-transform hover:scale-110"
+          />
+        </Link>
         <Link href="/sign-out">
           <Image
             src="/icons/logout.svg"

@@ -12,27 +12,36 @@ export default function CustomerNavbar() {
       </Link>
 
       <div className="ml-auto flex items-center gap-8 pr-10">
-        <Image
-          src="/icons/orders.svg"
-          alt="Orders Icon"
-          width={30}
-          height={30}
-          className="transition-transform hover:scale-110"
-        />
-        <Image
-          src="/icons/shopping_cart.svg"
-          alt="Cart Icon"
-          width={26}
-          height={26}
-          className="transition-transform hover:scale-110"
-        />
-        <Image
-          src="/icons/person.svg"
-          alt="Account Icon"
-          width={22}
-          height={22}
-          className="transition-transform hover:scale-110"
-        />
+        <Link href="order-list">
+          <Image
+            src="/icons/orders.svg"
+            alt="Orders Icon"
+            width={30}
+            height={30}
+            className="transition-transform hover:scale-110"
+          />
+        </Link>
+
+        <Link href="/cart">
+          <Image
+            src="/icons/shopping_cart.svg"
+            alt="Cart Icon"
+            width={26}
+            height={26}
+            className="transition-transform hover:scale-110"
+          />
+        </Link>
+
+        <Link href="/account">
+          <Image
+            src="/icons/person.svg"
+            alt="Account Icon"
+            width={22}
+            height={22}
+            className="transition-transform hover:scale-110"
+          />
+        </Link>
+
         <Link href="/sign-out">
           <Image
             src="/icons/logout.svg"
