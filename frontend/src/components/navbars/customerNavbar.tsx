@@ -6,7 +6,7 @@ export default function CustomerNavbar() {
     <div className="relative flex w-full items-center border-b border-[#CACACA] py-6">
       <Link
         href="/"
-        className="text-cherry-blossom absolute left-1/2 -translate-x-1/2 transform text-5xl font-bold transition-transform hover:scale-105"
+        className="absolute left-1/2 -translate-x-1/2 transform text-5xl font-bold text-cherry-blossom transition-transform hover:scale-105"
       >
         Stickaroo
       </Link>
@@ -33,13 +33,15 @@ export default function CustomerNavbar() {
           height={22}
           className="transition-transform hover:scale-110"
         />
-        <Image
-          src="/icons/logout.svg"
-          alt="Log out Icon"
-          width={22}
-          height={22}
-          className="transition-transform hover:scale-110"
-        />
+        <Link href="/sign-out">
+          <Image
+            src="/icons/logout.svg"
+            alt="Log out Icon"
+            width={22}
+            height={22}
+            className="hover:scale-110"
+          />
+        </Link>
       </div>
     </div>
   );
