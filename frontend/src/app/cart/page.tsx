@@ -52,13 +52,12 @@ export default function Cart() {
 
   return (
     <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-5 bg-center pt-10">
+      <h1 className="animate-gradient w-full bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-3xl font-extrabold text-transparent">
+        Your Shopping Cart
+      </h1>
+
       {/* Cart Box */}
       <div className="w-full rounded-2xl bg-baby-pink p-6 shadow-lg">
-        {/* Header */}
-        <h1 className="animate-gradient w-full bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-3xl font-extrabold text-transparent">
-          Your Shopping Cart
-        </h1>
-
         {/* Cart Items */}
         <div className="mt-8 flex flex-col gap-6">
           {items.map((item, i) => (
