@@ -73,8 +73,6 @@ def add_user():
         user_type = data.get("user_type")
         first_name = data.get("first_name")
         last_name = data.get("last_name")
-        first_name = data.get("first_name")
-        last_name = data.get("last_name")
         email = data.get("email")
         password = data.get("password")
         phone_number = data.get("phone_number")
