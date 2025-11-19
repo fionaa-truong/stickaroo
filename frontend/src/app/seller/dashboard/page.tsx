@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import EditProducts from "../../../components/seller/editProducts";
-import AddProduct from "../../../components/seller/addProduct";
+import NewProduct from "../../../components/seller/newProduct";
 
 export default function Dashboard() {
   const [selectedAction, setSelectedAction] = useState("edit");
@@ -28,7 +28,7 @@ export default function Dashboard() {
         </label>
 
         <label className="flex gap-1 text-lg text-lilac">
-          Add Product
+          New Product
           <input
             type="radio"
             name="choices"
@@ -44,7 +44,7 @@ export default function Dashboard() {
       {selectedAction === "edit" && <EditProducts />}
 
       {/* Add a new product */}
-      {selectedAction === "add" && <AddProduct />}
+      {selectedAction === "add" && <NewProduct />}
     </div>
   );
 }
