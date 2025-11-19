@@ -46,9 +46,8 @@ def add_user():
     try:
         data = request.get_json()
         user_type = data.get("user_type")
-        name = data.get("first_name")
-        # first_name = data.get("first_name")
-        # last_name = data.get("last_name")
+        first_name = data.get("first_name")
+        last_name = data.get("last_name")
         email = data.get("email")
         password = data.get("password")
         phone_number = data.get("phone_number")
@@ -56,32 +55,26 @@ def add_user():
 
 
         # if not first_name or not last_name or not email or not password:
-        if not name or not email or not password:
+        if not first_name or not last_name or not email or not password:
             return {"error": "Missing name or email or password"}, 400
 
         query = text("""
-            INSERT INTO `user` (user_type, name, email, password, phone_number)
-            VALUES (:user_type, :name, :email, :password, :phone_number)
+            INSERT INTO `user` (user_type, first_name, last_name, email, password, phone_number)
+            VALUES (:user_type, :first_name, :last_name, :email, :password, :phone_number)
                      """)     
 
 
-        # database.session.execute(query, {
-        #     "first_name": first_name,
-        #     "last_name": last_name,
-        #     "email": email,
-        #     "password": password,
-        #     "phone_number": phone_number,
-        #     "user_type": user_type
-        # }
-        # )
         database.session.execute(query, {
             "user_type": user_type,
-            "name": name,
+            "first_name": first_name,
+            "last_name": last_name,
             "email": email,
             "password": password,
             "phone_number": phone_number,
+
         }
         )
+
         database.session.commit()
 
         return {"message": "User added successfully!"}, 201
