@@ -1,3 +1,4 @@
+import traceback
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_cors import CORS
 from sqlalchemy import text
@@ -5,7 +6,7 @@ import os
 from db import database
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:3001"])
+CORS(app, origins=["http://localhost:3000"])
 
 DB_USER = os.getenv("DB_USER", "myuser")
 DB_PASS = os.getenv("DB_PASS", "mypassword")
@@ -36,49 +37,59 @@ def users():
         ).mappings().all()
         return {"users": [dict(r) for r in result]}
     except Exception as e:
+        print("ERROR IN /users:", e)
         return {"error": str(e)}, 500
     
 
 @app.route("/users", methods=["POST"])
 def add_user():
     try:
-        # data = request.get_json()
-        # name = data.get("name")
-        # email = data.get("email")
-        # password = data.get("password")
-        # phone_number = data.get("phone_number")
-        # user_type = data.get("user_type")
+        data = request.get_json()
+        user_type = data.get("user_type")
+        name = data.get("first_name")
+        # first_name = data.get("first_name")
+        # last_name = data.get("last_name")
+        email = data.get("email")
+        password = data.get("password")
+        phone_number = data.get("phone_number")
+        
 
-    
-        first_name = request.form.get("first_name")
-        last_name = request.form.get("last_name")
-        email = request.form.get("email")
-        password = request.form.get("password")
-        phone_number = request.form.get("phone_number")
-        user_type = request.form.get("user_type")
 
-        if not first_name or not last_name or not email or not password:
-            return {"error": "Missing name or email"}, 400
+        # if not first_name or not last_name or not email or not password:
+        if not name or not email or not password:
+            return {"error": "Missing name or email or password"}, 400
 
         query = text("""
-            INSERT INTO user (first_name, last_name, email, password, phone_number, user_type)
-            VALUES (:first_name, :last_name, :email, :password, :phone_number, :user_type)
+            INSERT INTO `user` (user_type, name, email, password, phone_number)
+            VALUES (:user_type, :name, :email, :password, :phone_number)
                      """)     
 
 
+        # database.session.execute(query, {
+        #     "first_name": first_name,
+        #     "last_name": last_name,
+        #     "email": email,
+        #     "password": password,
+        #     "phone_number": phone_number,
+        #     "user_type": user_type
+        # }
+        # )
         database.session.execute(query, {
-            "first_name": first_name,
-            "last_name": last_name,
+            "user_type": user_type,
+            "name": name,
             "email": email,
             "password": password,
             "phone_number": phone_number,
-            "user_type": user_type
         }
         )
         database.session.commit()
 
         return {"message": "User added successfully!"}, 201
     except Exception as e:
+        print("ERROR IN /users")
+        print("Exception:", e)
+        print("Traceback:")
+        traceback.print_exc()
         return {"error": str(e)}, 500
 
 
