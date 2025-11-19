@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import CustomerNavbar from "../../components/navbars/customerNavbar";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function Signup() {
+  const router = useRouter();
+
   // Customer, Seller, Admin
-  const [typeUser, setType] = useState("Customer");
+  const [typeUser, setType] = useState("customer");
   const [userFname, setFName] = useState("");
   const [userLname, setLName] = useState("");
   const [userEmail, setEmail] = useState("");
@@ -31,6 +34,13 @@ export default function Signup() {
       });
 
       const data = await res.json();
+
+      if (res.ok) {
+        router.push("/account");
+      } else {
+        alert(data.error || "Signup failed !");
+      }
+
       console.log("Signup response:", data);
     } catch (err) {
       console.error("Signup error:", err);
@@ -52,9 +62,9 @@ export default function Signup() {
                 className="accent-taffy"
                 type="radio"
                 name="userSelect"
-                value={"Customer"}
-                onChange={() => setType("Customer")}
-                checked={typeUser === "Customer"}
+                value={"customer"}
+                onChange={() => setType("customer")}
+                checked={typeUser === "customer"}
               ></input>
             </label>
 
@@ -64,9 +74,9 @@ export default function Signup() {
                 className="accent-taffy"
                 type="radio"
                 name="userSelect"
-                value={"Seller"}
-                onChange={() => setType("Seller")}
-                checked={typeUser === "Seller"}
+                value={"seller"}
+                onChange={() => setType("seller")}
+                checked={typeUser === "seller"}
               ></input>
             </label>
 
@@ -76,9 +86,9 @@ export default function Signup() {
                 className="accent-taffy"
                 type="radio"
                 name="userSelect"
-                value={"Admin"}
-                onChange={() => setType("Admin")}
-                checked={typeUser === "Admin"}
+                value={"admin"}
+                onChange={() => setType("admin")}
+                checked={typeUser === "admin"}
               ></input>
             </label>
           </div>
