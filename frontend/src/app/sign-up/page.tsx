@@ -16,32 +16,24 @@ export default function Signup() {
 
   // base template for handling sign ups, doesnt actually work rn lol
   const handleSignup = async () => {
-    const formData = new FormData();
-    formData.append("first_name", userFname);
-    formData.append("last_name", userLname);
-    formData.append("email", userEmail);
-    formData.append("password", userPass);
-    formData.append("address", userAddress);
-    formData.append("phone_number", userPhone);
-    formData.append("user_type", typeUser);
-
     try {
-      const res = await fetch("http://localhost:5000/users", {
+      const res = await fetch("http://localhost:5001/users", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          first_name: userFname,
+          last_name: userLname,
+          email: userEmail,
+          password: userPass,
+          phone_number: userPhone,
+          user_type: typeUser,
+        }),
       });
 
       const data = await res.json();
-      console.log(data);
-
-      if (res.ok) {
-        alert("Account created successfully!");
-      } else {
-        alert("Signup failed: " + data.error);
-      }
+      console.log("Signup response:", data);
     } catch (err) {
-      console.error(err);
-      alert("Signup failed: network error");
+      console.error("Signup error:", err);
     }
   };
 
@@ -95,7 +87,7 @@ export default function Signup() {
             <div className="col-span-1 grid grid-cols-1">
               <label className="col-span-1 text-lg text-rose">First Name</label>
               <input
-                className="w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 text-md opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
+                className="text-md w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
                 type="text"
                 name="first-name"
                 onChange={(e) => setFName(e.target.value)}
@@ -105,7 +97,7 @@ export default function Signup() {
             <div className="col-span-1 grid grid-cols-1">
               <label className="col-span-1 text-lg text-rose">Last Name</label>
               <input
-                className="w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 text-md opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
+                className="text-md w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
                 type="text"
                 name="last-name"
                 onChange={(e) => setLName(e.target.value)}
@@ -114,7 +106,7 @@ export default function Signup() {
 
             <label className="col-span-2 text-lg text-rose">Email</label>
             <input
-              className="col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 text-md opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
+              className="text-md col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
               type="email"
               name="email"
               onChange={(e) => setEmail(e.target.value)}
@@ -122,7 +114,7 @@ export default function Signup() {
 
             <label className="col-span-2 text-lg text-rose">Password</label>
             <input
-              className="col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 text-md opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
+              className="text-md col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
               type="password"
               name="password"
               onChange={(e) => setPass(e.target.value)}
@@ -130,7 +122,7 @@ export default function Signup() {
 
             <label className="col-span-2 text-lg text-rose">Address</label>
             <input
-              className="col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 text-md opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
+              className="text-md col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
               type="text"
               name="address"
               onChange={(e) => setAddress(e.target.value)}
@@ -138,7 +130,7 @@ export default function Signup() {
 
             <label className="col-span-2 text-lg text-rose">Phone Number</label>
             <input
-              className="col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 text-md opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
+              className="text-md col-span-2 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-1 opacity-70 focus:outline-none focus:ring-2 focus:ring-magenta/50"
               type="text"
               name="phone"
               onChange={(e) => setPhone(e.target.value)}
