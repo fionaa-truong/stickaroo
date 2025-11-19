@@ -2,18 +2,20 @@
 
 import Image from "next/image";
 import StickerCard from "../stickerCard";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type sellerStickerInfoProps = {
   productName: string;
   price: number;
   stock: number;
+  onEdit?: (name: string, price: number, stock: number) => void;
 };
 
 export default function SellerStickerInfo({
   productName,
   price,
   stock,
+  onEdit,
 }: sellerStickerInfoProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editedName, setEditedName] = useState(productName);
@@ -22,6 +24,9 @@ export default function SellerStickerInfo({
 
   const handleSave = () => {
     // TODO: CONNECT WITH BACKEND
+    if (onEdit) {
+      onEdit(editedName, editedPrice, editedStock);
+    }
     setIsModalOpen(false);
   };
 
@@ -46,8 +51,8 @@ export default function SellerStickerInfo({
 
         <div className="flex flex-row justify-between px-2">
           <div className="flex flex-col">
-            <p className="text-lg text-rose">{productName}</p>
-            <p className="text-taffy">${price.toFixed(2)}</p>
+            <p className="text-lg font-bold text-rose">{productName}</p>
+            <p className="text-taffy">Unit Price: ${price.toFixed(2)}</p>
             <p className="text-taffy">Stock: {stock}</p>
           </div>
         </div>
@@ -103,7 +108,7 @@ export default function SellerStickerInfo({
               <div className="mt-3 flex justify-end gap-3">
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-md bg-gray-300 px-4 py-1 text-sm text-black drop-shadow-md hover:bg-gray-300/70"
+                  className="rounded-md bg-gray-300 px-4 py-1 text-sm text-black drop-shadow-md hover:bg-gray-300/60"
                 >
                   Cancel
                 </button>

@@ -6,6 +6,7 @@ import AddProduct from "../../../components/seller/addProduct";
 
 export default function Dashboard() {
   const [selectedAction, setSelectedAction] = useState("edit");
+
   return (
     <div className="flex flex-col gap-5">
       {/* TODO: Need to obtain seller name dynamically */}
