@@ -91,6 +91,31 @@ def add_user():
 def add_user_page():
     return render_template("add_user.html")
 
+@app.route("/signin", methods=["POST"])
+def signin(): 
+    try: 
+        data = request.get_json()
+        email = data.get("email")
+        password = data.get("password")
+
+        if not email or not password:
+            return {"error": "Missing emailr or password"}, 400
+        
+        query = text(""" 
+                    SELECT * 
+                    FROM `user`
+                    WHERE email = :email AND password = :password
+                    """)
+        
+        database.session.execute(query, {
+            "email": email,
+            "password": password
+        }
+        )
+        
+    except Exception as e:
+        return {"error": str(e)}, 500
+
 
 @app.route("/products")
 def products():
