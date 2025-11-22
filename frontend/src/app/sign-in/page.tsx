@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function SignIn() {
   const [userEmail, setEmail] = useState("");
@@ -10,6 +11,12 @@ export default function SignIn() {
   return (
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-2">
       <div className="flex flex-col items-center justify-center bg-gradient-to-br from-magenta to-chewed-gum p-12 text-white">
+        <Image
+          src="/overlay.svg"
+          alt="overlay"
+          fill
+          className="absolute z-0 mt-24 object-cover opacity-50"
+        />
         <h1 className="mb-4 text-center text-5xl font-extrabold drop-shadow-md">
           Welcome Back!
         </h1>
@@ -18,7 +25,7 @@ export default function SignIn() {
         </p>
       </div>
 
-      <div className="flex flex-col items-center justify-center p-10">
+      <div className="flex flex-col items-center justify-center bg-warm-white p-10">
         <div className="w-full max-w-md">
           <h2 className="mb-6 bg-gradient-to-r from-magenta to-chewed-gum bg-clip-text text-center text-4xl font-extrabold text-transparent">
             Login
