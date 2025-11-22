@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
+import DefaultNavbar from "../components/navbars/defaultNavbar";
 import CustomerNavbar from "../components/navbars/customerNavbar";
 import AdminNavbar from "../components/navbars/adminNavbar";
 import SellerNavbar from "../components/navbars/sellerNavbar";
 
 // TODO: different navbars depending on the user type
+// if not logged in: default navbar
+// else if customer: customer navbar
+// etc...
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -27,8 +31,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable}`}>
       <body className="font-outfit antialiased">
-        {/* <CustomerNavbar /> */}
-        <AdminNavbar />
+        {/* <DefaultNavbar /> */}
+        <CustomerNavbar />
+        {/* <AdminNavbar /> */}
         {/* <SellerNavbar /> */}
         {children}
       </body>

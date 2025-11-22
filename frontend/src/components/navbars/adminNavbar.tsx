@@ -32,7 +32,7 @@ export default function AdminNavbar() {
   }, []);
 
   return (
-    <div className="relative flex w-full items-center justify-between border-b border-[#CACACA] px-10 py-7">
+    <div className="relative z-10 flex w-full items-center justify-between border-b border-[#CACACA] bg-warm-white px-10 py-7">
       <Link
         href="/"
         className="absolute left-1/2 -translate-x-1/2 text-5xl font-bold text-cherry-blossom hover:scale-105"
