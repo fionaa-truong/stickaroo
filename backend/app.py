@@ -70,12 +70,9 @@ def add_user():
         email = data.get("email")
         password = data.get("password")
         phone_number = data.get("phone_number")
-        
 
-
-        # if not first_name or not last_name or not email or not password:
         if not first_name or not last_name or not email or not password:
-            return {"error": "Missing name or email or password"}, 400
+            return {"error": "Missing name, email, password!"}, 400
 
         new_user = User(
             user_type=user_type,
