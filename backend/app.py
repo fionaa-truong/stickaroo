@@ -23,13 +23,6 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 database.init_app(app)
 
-# temporary hardcoded database
-products = [
-    {"id": 1, "name": "Capybara", "price": 4.5, "stock": 5, "imageUrl": "/stickers/capybara_stk.png"},
-    {"id": 2, "name": "Shiba", "price": 2, "stock": 10, "imageUrl": "/stickers/shiba_stk.png"},
-    {"id": 3, "name": "Octocat", "price": 2.35, "stock": 2, "imageUrl": "/stickers/octocat_stk.png"},
-]
-
 # remove or change later
 @app.route("/api/db-test")
 def db_test():
@@ -43,19 +36,18 @@ def db_test():
 @app.route("/users")
 def users():
     try:
+        all_users = User.query.all()
         user_list = []
 
-        for user in users:
+        for user in all_users:
             user_dict = {
-                "user_id": user.id,
+                "user_id": user.user_id,
                 "user_type": user.user_type,
                 "first_name": user.first_name,
                 "last_name": user.last_name,
                 "email": user.email,
                 "password": user.password,
                 "phone_number": user.phone_number,
-                # TODO: INCLUDE ADDRESS 
-                "created_at": user.created_at.isoformat() if user.created_at else None
             }
 
             user_list.append(user_dict)
@@ -71,6 +63,8 @@ def add_user():
     try:
         data = request.get_json()
         user_type = data.get("user_type")
+        first_name = data.get("first_name")
+        last_name = data.get("last_name")
         first_name = data.get("first_name")
         last_name = data.get("last_name")
         email = data.get("email")
@@ -102,6 +96,12 @@ def add_user():
         database.session.rollback()
         return {"error": str(e)}, 500
 
+# web page to insert data into user table
+@app.route("/add-user", methods=["GET"])
+def add_user_page():
+    return render_template("add_user.html")
+
+
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
@@ -111,9 +111,9 @@ def get_products():
 
         for product in products:
             products_dict = {
-                "id": product.id,
-                "name": product.name,
-                "price": product.price,
+                "id": product.product_id,
+                "name": product.product_name,
+                "price": float(product.price),
                 "stock": product.stock,
                 "image_url": product.image_url,
                 "seller_id": product.seller_id,
@@ -167,15 +167,16 @@ def create_product():
         stock = data.get("stock")
         image_url = data.get("imageUrl")
         seller_id = data.get("sellerId") 
+        product_id = data.get("productId")
 
         print(f"Parsed data - name: {name}, price: {price}, stock: {stock}, seller_id: {seller_id}")  # DELETE LATER
 
-        if not name or price is None or stock is None or not seller_id:
+        if not name or price is None or stock is None or not seller_id or not product_id:
             print("Missing required fields")
             return {"error": "Missing required fields!"}, 400
         
         # verify seller
-        seller = User.query.filter_by(id=seller_id).first()
+        seller = User.query.filter_by(user_id=seller_id).first()
         if not seller:
             print(f"Seller not found with ID: {seller_id}")
             return {"error": "Seller not found!"}, 404
@@ -185,11 +186,12 @@ def create_product():
             return {"error": "User is not a seller!"}, 400
 
         new_product = Product(
-            name = name,
-            price = price,
-            stock = stock, 
-            image_url = image_url,
-            seller_id = seller_id
+            product_id=product_id,
+            product_name=name,
+            price=price,
+            stock=stock, 
+            image_url=image_url,
+            seller_id=seller_id
         )
 
         database.session.add(new_product)
@@ -200,9 +202,9 @@ def create_product():
         database.session.refresh(new_product)
 
         product_data = {
-            "id": new_product.id,
-            "name": new_product.name,
-            "price": new_product.price,
+            "id": new_product.product_id,
+            "name": new_product.product_name,
+            "price": float(new_product.price),
             "stock": new_product.stock,
             "image_url": new_product.image_url,
             "seller_id": new_product.seller_id,
@@ -224,29 +226,27 @@ def update_product(prod_id):
         name = data.get("name")
         price = data.get("price")
         stock = data.get("stock")
-        seller_id = data.get("sellerId") # TODO: double check
+        seller_id = data.get("sellerId")
 
-        product = Product.query.filter_by(id=prod_id, seller_id=seller_id).first()
+        product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first() 
         
         if not product:
             return jsonify({"error": "Product not found or you don't have permission to edit it!"}), 404
 
-        product.name = name
+        product.product_name = name
         product.price = price
         product.stock = stock
 
         database.session.commit()
 
         product_data = {
-            "id": product.id,
-            "name": product.name,
-            "price": product.price,
+            "id": product.product_id,
+            "name": product.product_name,
+            "price": float(product.price),
             "stock": product.stock,
             "image_url": product.image_url,
             "seller_id": product.seller_id,
             "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
-            "created_at": product.created_at.isoformat() if product.created_at else None,
-            "updated_at": product.updated_at.isoformat() if product.updated_at else None
         }
 
         return jsonify(product_data)
