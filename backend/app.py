@@ -3,10 +3,8 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_cors import CORS
 from sqlalchemy import text
 from sqlalchemy.orm import joinedload
-from sqlalchemy.orm import joinedload
 import os
 from db import database
-from models import User, Product
 from models import User, Product
 
 app = Flask(__name__)
@@ -103,7 +101,7 @@ def add_user():
         traceback.print_exc()
         database.session.rollback()
         return {"error": str(e)}, 500
-    
+
 # web page to insert data into user table
 @app.route("/add-user", methods=["GET"])
 def add_user_page():
