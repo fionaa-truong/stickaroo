@@ -166,6 +166,8 @@ def get_seller_products(seller_id):
 def create_product():
     try:
         data = request.json
+        print("Received product data:", data) # DELETE LATER
+
         name = data.get("name")
         price = data.get("price")
         stock = data.get("stock")
