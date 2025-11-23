@@ -166,18 +166,13 @@ def get_seller_products(seller_id):
 def create_product():
     try:
         data = request.json
-        print("Received product data:", data) # DELETE LATER
-
         name = data.get("name")
         price = data.get("price")
         stock = data.get("stock")
         image_url = data.get("imageUrl")
-        seller_id = data.get("sellerId") 
+        seller_id = data.get("sellerId") # TODO: double check this
 
-        print(f"Parsed data - name: {name}, price: {price}, stock: {stock}, seller_id: {seller_id}")  # DELETE LATER
-
-        if not name or price is None or stock is None or not seller_id:
-            print("Missing required fields")
+        if not name or price is None or stock is None:
             return {"error": "Missing required fields!"}, 400
         
         # verify seller
