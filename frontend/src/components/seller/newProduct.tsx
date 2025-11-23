@@ -1,5 +1,3 @@
-// references: https://dev.to/calebcadainoo/building-an-image-previewer-for-your-react-typescript-form-a-step-by-step-guide-40mh
-
 "use client";
 
 import { useState } from "react";
@@ -26,11 +24,27 @@ export default function NewProduct() {
     setImagePreview(null);
   };
 
-  const handleSave = () => {
-    const product = { name, price, stock, imagePreview };
-    console.log("Saving product:", product);
+  const handleSave = async () => {
+    const newProduct = { name, price, stock, imageUrl: imagePreview };
 
-    // TODO: CONNECT BACKEND
+    try {
+      const res = await fetch("http://localhost:5001/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newProduct),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+
+      const data = await res.json();
+      console.log("Created product:", data);
+
+      handleCancel();
+    } catch (error) {
+      console.error("Error creating product: ", error);
+    }
   };
 
   return (
@@ -61,6 +75,7 @@ export default function NewProduct() {
                 accept="image/*"
                 className="hidden"
                 onChange={handleImageUpload}
+                required
               />
             </label>
           )}
@@ -72,7 +87,10 @@ export default function NewProduct() {
               <label>Name:</label>
               <input
                 type="textfield"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="rounded-lg border border-cherry-blossom px-2"
+                required
               />
             </div>
 
@@ -80,8 +98,15 @@ export default function NewProduct() {
               <label>Unit Price:</label>
               <input
                 type="number"
+                step="0.01"
+                value={price}
+                required
+                onChange={(e) =>
+                  setPrice(
+                    e.target.value === "" ? 0 : parseFloat(e.target.value)
+                  )
+                }
                 className="rounded-lg border border-cherry-blossom px-2"
-                defaultValue={0.0}
               />
             </div>
 
@@ -89,13 +114,18 @@ export default function NewProduct() {
               <label>Stock:</label>
               <input
                 type="number"
+                value={stock}
+                onChange={(e) =>
+                  setStock(e.target.value === "" ? 0 : parseInt(e.target.value))
+                }
                 className="rounded-lg border border-cherry-blossom px-2"
-                defaultValue={1}
+                required
               />
             </div>
 
             <div className="mt-3 flex justify-end gap-5">
               <button
+                type="button"
                 onClick={handleCancel}
                 className="rounded-md border border-gray-500 bg-gray-400/80 px-4 py-1 text-sm text-white drop-shadow-md hover:bg-gray-400/60"
               >
@@ -103,6 +133,7 @@ export default function NewProduct() {
               </button>
 
               <button
+                type="button"
                 onClick={handleSave}
                 className="rounded-md border border-grape-jelly bg-lilac px-4 py-1 text-sm text-white hover:bg-mauve"
               >

@@ -76,7 +76,7 @@ export default function Signup() {
                 value={"customer"}
                 onChange={() => setType("customer")}
                 checked={typeUser === "customer"}
-              ></input>
+              />
             </label>
 
             <label className="flex items-center gap-1 text-lg text-taffy">
@@ -88,7 +88,7 @@ export default function Signup() {
                 value={"seller"}
                 onChange={() => setType("seller")}
                 checked={typeUser === "seller"}
-              ></input>
+              />
             </label>
 
             <label className="flex items-center gap-1 text-lg text-taffy">
@@ -100,7 +100,7 @@ export default function Signup() {
                 value={"admin"}
                 onChange={() => setType("admin")}
                 checked={typeUser === "admin"}
-              ></input>
+              />
             </label>
           </div>
 
@@ -113,7 +113,8 @@ export default function Signup() {
                 type="text"
                 name="first-name"
                 onChange={(e) => setFName(e.target.value)}
-              ></input>
+                required
+              />
             </div>
 
             <div className="col-span-1 grid grid-cols-1">
@@ -123,7 +124,8 @@ export default function Signup() {
                 type="text"
                 name="last-name"
                 onChange={(e) => setLName(e.target.value)}
-              ></input>
+                required
+              />
             </div>
 
             <label className="col-span-2 text-lg text-rose">Email</label>
@@ -132,7 +134,8 @@ export default function Signup() {
               type="email"
               name="email"
               onChange={(e) => setEmail(e.target.value)}
-            ></input>
+              required
+            />
 
             <label className="col-span-2 text-lg text-rose">Password</label>
             <input
@@ -140,7 +143,8 @@ export default function Signup() {
               type="password"
               name="password"
               onChange={(e) => setPass(e.target.value)}
-            ></input>
+              required
+            />
 
             <label className="col-span-2 text-lg text-rose">Address</label>
             <input
@@ -148,7 +152,8 @@ export default function Signup() {
               type="text"
               name="address"
               onChange={(e) => setAddress(e.target.value)}
-            ></input>
+              required
+            />
 
             <label className="col-span-2 text-lg text-rose">Phone Number</label>
             <input
@@ -156,7 +161,8 @@ export default function Signup() {
               type="text"
               name="phone"
               onChange={(e) => setPhone(e.target.value)}
-            ></input>
+              required
+            />
           </div>
 
           <div className="mt-5 flex justify-center">

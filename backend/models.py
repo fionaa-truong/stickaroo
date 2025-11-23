@@ -1,25 +1,36 @@
-# from db import database
+# models.py
+from db import database
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import relationship
+from datetime import datetime, timezone
 
+Base = declarative_base()
 
-# class User(database.Model):
-#     __tablename__ = 'user'
+class User(Base):
+    __tablename__ = 'user'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_type = Column(String(50), nullable=False)
+    first_name = Column(String(100), nullable=False)
+    last_name = Column(String(100), nullable=False)
+    email = Column(String(255), nullable=False, unique=True)
+    password = Column(String(255), nullable=False)
+    phone_number = Column(String(20))
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    
+    products = relationship("Product", back_populates="seller")
 
-
-# id = database.Column(database.Integer, primary_key=True)
-# first_name = database.Column(database.String(80), nullable=False)
-# last_name = database.Column(database.String(80), nullable=False)
-# email = database.Column(database.String(120), unique=True, nullable=False)
-# password = database.Column(database.String(255), nullable=False)
-# phone_number = database.Column(database.String(30))
-# user_type = database.Column(database.String(30))
-
-
-# def to_dict(self):
-#     return {
-#     "id": self.id,
-#     "first_name": self.first_name,
-#     "last_name": self.last_name,
-#     "email": self.email,
-#     "phone_number": self.phone_number,
-#     "user_type": self.user_type,
-#     }
+class Product(Base):
+    __tablename__ = 'product'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(255), nullable=False)
+    price = Column(Float, nullable=False)
+    stock = Column(Integer, nullable=False)
+    image_url = Column(String(500))
+    seller_id = Column(Integer, ForeignKey('user.id'), nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    
+    seller = relationship("User", back_populates="products")
