@@ -97,92 +97,156 @@ def add_user():
         print("Exception:", e)
         print("Traceback:")
         traceback.print_exc()
+        database.session.rollback()
         return {"error": str(e)}, 500
-
-# web page to insert data into user table
-@app.route("/add-user", methods=["GET"])
-def add_user_page():
-    return render_template("add_user.html")
 
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
-        prods = []
+        # equivalent to JOIN in raw SQL
+        products = Product.query.options(joinedload(Product.seller)).all()
+        products_list = []
 
-        result = database.session.execute(
-            text("SELECT p.*, u.user_id FROM product p JOIN user u ON p.seller_id = u.user_id")
-        ).mappings().all()
+        for product in products:
+            products_dict = {
+                "id": product.id,
+                "name": product.name,
+                "price": product.price,
+                "stock": product.stock,
+                "image_url": product.image_url,
+                "seller_id": product.seller_id,
+                "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
+                "created_at": product.created_at.isoformat() if product.created_at else None
+            }
 
-        for r in result:
-            prod_dict = dict(r)
-            prods.append(prod_dict)
+            products_list.append(products_dict)
 
-        return jsonify({"products": prods})
+        return jsonify({"products": products_list})
     
     except Exception as e:
-        print("ERROR IN /product")
+        print("ERROR IN /products")
+        return {"error": str(e)}, 500
+    
+@app.route("/products/seller/<int:seller_id>", methods=["GET"])
+def get_seller_products(seller_id):
+    try:
+        products = Product.query.options(joinedload(Product.seller)).filter(
+            Product.seller_id == seller_id
+        ).all()
+
+        products_list = []
+
+        for product in products:
+            products_dict = {
+                "id": product.id,
+                "name": product.name,
+                "price": product.price,
+                "stock": product.stock,
+                "image_url": product.image_url,
+                "seller_id": product.seller_id,
+                "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
+                "created_at": product.created_at.isoformat() if product.created_at else None
+            }
+
+            products_list.append(products_dict)
+
+        return jsonify({"products": products_list})
+    
+    except Exception as e:
+        print("ERROR IN /products")
         return {"error": str(e)}, 500
 
-# @app.route("/products", methods=["POST"])
-# def create_product():
-#     try:
-#         data = request.json
-#         name = data.get("name")
-#         price = data.get("price")
-#         stock = data.get("stock")
-#         image_url = data.get("imageUrl")
-#         seller_id = data.get("seller_id")
+@app.route("/products", methods=["POST"])
+def create_product():
+    try:
+        data = request.json
+        name = data.get("name")
+        price = data.get("price")
+        stock = data.get("stock")
+        image_url = data.get("imageUrl")
+        seller_id = data.get("sellerId") # TODO: double check this
 
-#         if not name or price is None or stock is None:
-#             return {"error": "Missing required fields!"}, 400
+        if not name or price is None or stock is None:
+            return {"error": "Missing required fields!"}, 400
         
-#         verify_seller = database.session.execute(
-#             text ("SELECT id, user_type FROM user WHERE id = :seller_id"),
-            
-#         )
-        
-#         query = text("""
-#             INSERT INTO `product` (name, price, stock, image_url)
-#          """)
+        # verify seller
+        seller = User.query.filter_by(id=seller_id).first()
+        if not seller:
+            return {"error": "Seller not found!"}, 404
 
-#         # create a new id for the product
-#         if products:
-#             all_ids = []
-#             for p in products:
-#                 prod_id = p["id"]
+        if seller.user_type != 'seller':
+            return {"error": "User is not a seller!"}, 400
 
-#                 all_ids.append(prod_id)
+        new_product = Product(
+            name = name,
+            price = price,
+            stock = stock, 
+            image_url = image_url,
+            seller_id = seller_id
+        )
 
-#             max_id = max(all_ids)
-#             new_prod_id = max_id + 1
+        database.session.add(new_product)
+        database.session.commit()
 
-#         else:
-#             # if not previous products in the database, start with ID 1000
-#             new_prod_id = 1000 
+        database.session.refresh(new_product)
 
-#         new_prod = {
-#             "id": new_prod_id,
-#             "name": data["name"],
-#             "price": data["price"],
-#             "stock": data["stock"],
-#             "imageUrl": data["imageUrl"]
-#         }
+        product_data = {
+            "id": new_product.id,
+            "name": new_product.name,
+            "price": new_product.price,
+            "stock": new_product.stock,
+            "image_url": new_product.image_url,
+            "seller_id": new_product.seller_id,
+            "seller_name": f"{seller.first_name} {seller.last_name}",
+            "created_at": new_product.created_at.isoformat() if new_product.created_at else None
+        }
 
-#         products.append(new_prod)
-
-#         # convert the added product object into a JSON with a successful HTTP status code
-#         return jsonify(new_prod), 201 
+        # convert the added product object into a JSON with a successful HTTP status code
+        return jsonify(product_data), 201 
+    
+    except Exception as e:
+        print("ERROR IN /products POST:", e)
+        database.session.rollback()
+        return {"error": str(e)}, 500
 
 @app.route("/products/<int:prod_id>", methods=["PUT"])
 def update_product(prod_id):
-    data = request.json
+    try:
+        data = request.json
+        name = data.get("name")
+        price = data.get("price")
+        stock = data.get("stock")
+        seller_id = data.get("sellerId") # TODO: double check
 
-    for p in products:
-        if p["id"] == prod_id:
-            p.update(data)
-            return jsonify(p)
+        product = Product.query.filter_by(id=prod_id, seller_id=seller_id).first()
         
-    return jsonify({"error":"Product not found!"}), 404        
+        if not product:
+            return jsonify({"error": "Product not found or you don't have permission to edit it!"}), 404
+
+        product.name = name
+        product.price = price
+        product.stock = stock
+
+        database.session.commit()
+
+        product_data = {
+            "id": product.id,
+            "name": product.name,
+            "price": product.price,
+            "stock": product.stock,
+            "image_url": product.image_url,
+            "seller_id": product.seller_id,
+            "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
+            "created_at": product.created_at.isoformat() if product.created_at else None,
+            "updated_at": product.updated_at.isoformat() if product.updated_at else None
+        }
+
+        return jsonify(product_data)
+    
+    except Exception as e:
+        print("ERROR IN /products PUT:", e)
+        database.session.rollback()
+        return {"error": str(e)}, 500   
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
