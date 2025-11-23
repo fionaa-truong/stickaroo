@@ -10,7 +10,7 @@ export default function CustomerNavbar() {
       >
         Stickaroo
       </Link>
-      <div className="ml-auto flex items-center gap-8 pr-10">
+      <div className="ml-auto flex items-center gap-8">
         <Link href="order-list">
           <Image
             src="/icons/orders.svg"
