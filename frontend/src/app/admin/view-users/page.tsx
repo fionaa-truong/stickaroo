@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewUser() {
+  // set columns for the table to display
   const columns = [
     "user_type",
     "user_id",
@@ -15,39 +16,23 @@ export default function ViewUser() {
     "password",
   ];
 
-  // temp hard coded users
-  const users = [
-    {
-      user_type: "Admin",
-      user_id: 1,
-      first_name: "Bob",
-      last_name: "Billy",
-      phone_number: "1234567890",
-      address: "123 fake st",
-      email: "bbob@example.com",
-      password: "abc123",
-    },
-    {
-      user_type: "Seller",
-      user_id: 2,
-      first_name: "Joe",
-      last_name: "Smith",
-      phone_number: "9876543210",
-      address: "123 faker st",
-      email: "jsmith@example.com",
-      password: "abc1!",
-    },
-    {
-      user_type: "Customer",
-      user_id: 3,
-      first_name: "Alice",
-      last_name: "Eve",
-      phone_number: "7890654321",
-      address: "123 fakest st",
-      email: "Aeve@example.com",
-      password: "xyz987",
-    },
-  ];
+  // users = list of each user data entry
+  const [users, setUsers] = useState([]);
+
+  // fetch data from backend user endpoint
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const res = await fetch("http://localhost:5001/users");
+        const data = await res.json();
+        setUsers(data.users);
+      } catch (err) {
+        console.error("Error fetching users:", err);
+      }
+    }
+
+    fetchUsers();
+  }, []);
 
   // set default states for user type, user ID, and sorting mechanism
   const [selectedUserType, setSelectedUserType] = useState("allTypes");

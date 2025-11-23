@@ -5,6 +5,7 @@ import CustomerNavbar from "../../components/navbars/customerNavbar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+// page for sign ups, creating new users
 export default function Signup() {
   const router = useRouter();
 
@@ -17,12 +18,15 @@ export default function Signup() {
   const [userAddress, setAddress] = useState("");
   const [userPhone, setPhone] = useState("");
 
-  // base template for handling sign ups, doesnt actually work rn lol
+  // Connect to backend and take inputs and store it into database
   const handleSignup = async () => {
     try {
+      // connect to flask backend API endpoint
       const res = await fetch("http://localhost:5001/users", {
+        // post method endpoint to add new user
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // send over json-ified user inputs, to the backend
         body: JSON.stringify({
           first_name: userFname,
           last_name: userLname,
@@ -33,16 +37,21 @@ export default function Signup() {
         }),
       });
 
+      // data to be sent to the backend
       const data = await res.json();
 
+      // check if successful, then take user to account page
       if (res.ok) {
         router.push("/account");
+        // otherwise failure, and send an error message
       } else {
         alert(data.error || "Signup failed !");
       }
 
+      // debugging purposes
       console.log("Signup response:", data);
     } catch (err) {
+      // network/connection error
       console.error("Signup error:", err);
     }
   };
@@ -54,7 +63,9 @@ export default function Signup() {
           Register for Stickaroo
         </h1>
 
+        {/* Container starts */}
         <div className="w-full max-w-screen-md rounded-xl bg-baby-pink p-4 px-16 shadow-md shadow-rose">
+          {/* Section for user type */}
           <div className="m-4 flex justify-center gap-10">
             <label className="flex items-center gap-1 text-lg text-taffy">
               Customer
@@ -93,6 +104,7 @@ export default function Signup() {
             </label>
           </div>
 
+          {/* User inputs (basically all the attributes for the user table) */}
           <div className="grid grid-cols-2 gap-2">
             <div className="col-span-1 grid grid-cols-1">
               <label className="col-span-1 text-lg text-rose">First Name</label>
@@ -157,6 +169,7 @@ export default function Signup() {
           </div>
         </div>
 
+        {/* Let user switch to login page */}
         <Link
           href="/sign-in"
           className="mt-1 text-center text-rose duration-100 ease-in-out hover:text-taffy"
