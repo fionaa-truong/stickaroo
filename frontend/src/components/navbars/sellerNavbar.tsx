@@ -11,7 +11,7 @@ export default function SellerNavbar() {
         Stickaroo
       </Link>
 
-      <div className="ml-auto flex items-center gap-8 pr-10">
+      <div className="ml-auto flex items-center gap-8">
         <Link href="/seller/view-orders">
           <Image
             src="/icons/orders.svg"
