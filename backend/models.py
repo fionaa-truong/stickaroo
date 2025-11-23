@@ -17,7 +17,6 @@ class User(Base):
     email = Column(String(255), nullable=False, unique=True)
     password = Column(String(255), nullable=False)
     phone_number = Column(String(20))
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     products = relationship("Product", back_populates="seller")
 
@@ -30,7 +29,5 @@ class Product(Base):
     stock = Column(Integer, nullable=False)
     image_url = Column(String(500))
     seller_id = Column(Integer, ForeignKey('user.id'), nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
     
     seller = relationship("User", back_populates="products")

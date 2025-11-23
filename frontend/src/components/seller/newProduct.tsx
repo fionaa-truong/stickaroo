@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 export default function NewProduct() {
-  const [prodSaved, setProdSaved] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -14,6 +13,10 @@ export default function NewProduct() {
   const modalRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // TEMP SELLER ID
+  // TODO: dynamically obtain
+  const sellerId = 1;
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -21,7 +24,6 @@ export default function NewProduct() {
         !modalRef.current.contains(event.target as Node)
       ) {
         setIsModalOpen(false);
-        setProdSaved(false);
       }
     };
 
@@ -83,10 +85,19 @@ export default function NewProduct() {
     e.preventDefault();
 
     if (!validateForm()) {
+      console.log("Failed form validation");
       return;
     }
 
-    const newProduct = { name, price, stock, imageUrl: imagePreview };
+    const newProduct = {
+      name,
+      price,
+      stock,
+      imageUrl: imagePreview,
+      sellerId: sellerId,
+    };
+
+    console.log("Sending product data to backend: ", newProduct);
 
     try {
       const res = await fetch("http://localhost:5001/products", {
@@ -101,7 +112,6 @@ export default function NewProduct() {
 
       const data = await res.json();
       console.log("Created product:", data);
-      setProdSaved(true);
       setIsModalOpen(true);
       setFormErrors([]);
 
@@ -114,7 +124,6 @@ export default function NewProduct() {
 
   const closeModal = () => {
     setIsModalOpen(false);
-    setProdSaved(false);
   };
 
   return (

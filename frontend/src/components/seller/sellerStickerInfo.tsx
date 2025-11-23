@@ -30,6 +30,11 @@ export default function SellerStickerInfo({
     setIsModalOpen(false);
   };
 
+  const handleDelete = () => {
+    // TODO: CONNECT WITH BACKEND
+    setIsModalOpen(false);
+  };
+
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -62,6 +67,7 @@ export default function SellerStickerInfo({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="flex w-[500px] gap-5 rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-center">
+              {/* TODO: make image dynamic */}
               <Image
                 src="/stickers/samoyed_stk.png"
                 alt="Sticker preview"
@@ -104,20 +110,27 @@ export default function SellerStickerInfo({
                   className="rounded-md border px-2 py-1"
                 />
               </label>
-
-              <div className="mt-3 flex justify-end gap-3">
+              <div className="mt-3 flex justify-between">
                 <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-md bg-gray-300 px-4 py-1 text-sm text-black drop-shadow-md hover:bg-gray-300/60"
+                  onClick={handleDelete}
+                  className="rounded-md bg-taffy px-4 py-1 text-sm text-white drop-shadow-md hover:bg-taffy/70"
                 >
-                  Cancel
+                  Delete
                 </button>
-                <button
-                  onClick={handleSave}
-                  className="rounded-md bg-lilac px-4 py-1 text-sm text-white drop-shadow-md hover:bg-lilac/70"
-                >
-                  Save
-                </button>
+                <div className="flex justify-end gap-3">
+                  <button
+                    onClick={() => setIsModalOpen(false)}
+                    className="rounded-md bg-gray-300 px-4 py-1 text-sm text-black drop-shadow-md hover:bg-gray-300/60"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleSave}
+                    className="rounded-md bg-lilac px-4 py-1 text-sm text-white drop-shadow-md hover:bg-lilac/70"
+                  >
+                    Save
+                  </button>
+                </div>
               </div>
             </div>
           </div>
