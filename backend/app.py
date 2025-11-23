@@ -120,7 +120,6 @@ def get_products():
                 "image_url": product.image_url,
                 "seller_id": product.seller_id,
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
-                "created_at": product.created_at.isoformat() if product.created_at else None
             }
 
             products_list.append(products_dict)
@@ -149,7 +148,6 @@ def get_seller_products(seller_id):
                 "image_url": product.image_url,
                 "seller_id": product.seller_id,
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
-                "created_at": product.created_at.isoformat() if product.created_at else None
             }
 
             products_list.append(products_dict)
@@ -164,21 +162,28 @@ def get_seller_products(seller_id):
 def create_product():
     try:
         data = request.json
+        print("Received product data:", data) # DELETE LATER
+
         name = data.get("name")
         price = data.get("price")
         stock = data.get("stock")
         image_url = data.get("imageUrl")
-        seller_id = data.get("sellerId") # TODO: double check this
+        seller_id = data.get("sellerId") 
 
-        if not name or price is None or stock is None:
+        print(f"Parsed data - name: {name}, price: {price}, stock: {stock}, seller_id: {seller_id}")  # DELETE LATER
+
+        if not name or price is None or stock is None or not seller_id:
+            print("Missing required fields")
             return {"error": "Missing required fields!"}, 400
         
         # verify seller
         seller = User.query.filter_by(id=seller_id).first()
         if not seller:
+            print(f"Seller not found with ID: {seller_id}")
             return {"error": "Seller not found!"}, 404
 
         if seller.user_type != 'seller':
+            print(f"User is not a seller. User type: {seller.user_type}")
             return {"error": "User is not a seller!"}, 400
 
         new_product = Product(
@@ -192,6 +197,8 @@ def create_product():
         database.session.add(new_product)
         database.session.commit()
 
+        print("Product committed to database") # DELTE LATER
+
         database.session.refresh(new_product)
 
         product_data = {
@@ -202,7 +209,6 @@ def create_product():
             "image_url": new_product.image_url,
             "seller_id": new_product.seller_id,
             "seller_name": f"{seller.first_name} {seller.last_name}",
-            "created_at": new_product.created_at.isoformat() if new_product.created_at else None
         }
 
         # convert the added product object into a JSON with a successful HTTP status code
