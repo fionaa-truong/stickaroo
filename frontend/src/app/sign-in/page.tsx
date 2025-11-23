@@ -37,6 +37,7 @@ export default function SignIn() {
               type="email"
               className="mb-5 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-magenta/50"
               onChange={(e) => setEmail(e.target.value)}
+              required
             />
 
             <label className="mb-1 block font-medium text-rose">Password</label>
@@ -44,6 +45,7 @@ export default function SignIn() {
               type="password"
               className="mb-6 w-full rounded-lg border-2 border-taffy bg-yellow-50 px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-magenta/50"
               onChange={(e) => setPass(e.target.value)}
+              required
             />
 
             <button className="w-full rounded-lg bg-lavender py-3 font-semibold text-grape-jelly shadow shadow-grape-jelly/40 transition hover:bg-magenta hover:text-white">

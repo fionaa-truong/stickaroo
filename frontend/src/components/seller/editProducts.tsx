@@ -1,41 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SellerStickerInfo from "./sellerStickerInfo";
 
 export default function EditProducts() {
-  const [products, setProducts] = useState([
-    {
-      name: "Capybara",
-      price: 4.5,
-      stock: 5,
-      imageUrl: "/stickers/capybara_stk.png",
-    },
-    { name: "Shiba", price: 2, stock: 10, imageUrl: "/stickers/shiba_stk.png" },
-    {
-      name: "Octocat",
-      price: 2.35,
-      stock: 2,
-      imageUrl: "/stickers/octocat_stk.png",
-    },
-    { name: "Fred", price: 12, stock: 20, imageUrl: "/stickers/fred_stk.png" },
-    {
-      name: "Samoyed",
-      price: 4,
-      stock: 15,
-      imageUrl: "/stickers/samoyed_stk.png",
-    },
-  ]);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    fetch("http://localhost:5001/products")
+      .then((res) => res.json())
+      .then((data) => setProducts(data.products));
+  }, []);
 
   const hasProducts = products.length > 0;
 
-  const handleEdit = (
+  const handleEdit = async (
     index: number,
     name: string,
     price: number,
     stock: number
   ) => {
-    const updated = [...products];
-    updated[index] = { ...updated[index], name, price, stock };
-    setProducts(updated);
+    const prod = products[index];
+
+    const res = await fetch(`http://localhost:5001/products/${prod.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, price, stock }),
+    });
+
+    const updated = await res.json();
+
+    const newList = [...products];
+    newList[index] = updated;
+    setProducts(newList);
   };
 
   return (
