@@ -102,12 +102,6 @@ def add_user_page():
     return render_template("add_user.html")
 
 
-# web page to insert data into user table
-@app.route("/add-user", methods=["GET"])
-def add_user_page():
-    return render_template("add_user.html")
-
-
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
@@ -261,6 +255,15 @@ def update_product(prod_id):
         print("ERROR IN /products PUT:", e)
         database.session.rollback()
         return {"error": str(e)}, 500   
+
+# temporary replace this with something else
+@app.route("/", methods=['POST', 'GET'])
+def index():
+    if request.method == 'POST':
+        user = request.form['name']
+        return redirect(url_for('success', name=user))
+    return render_template('index.html')
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
