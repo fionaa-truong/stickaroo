@@ -95,6 +95,12 @@ def add_user():
         traceback.print_exc()
         database.session.rollback()
         return {"error": str(e)}, 500
+    
+# web page to insert data into user table
+@app.route("/add-user", methods=["GET"])
+def add_user_page():
+    return render_template("add_user.html")
+
 
 # web page to insert data into user table
 @app.route("/add-user", methods=["GET"])
