@@ -4,19 +4,25 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
+// page used for logins, validate existing user
 export default function SignIn() {
+  // only take in email and password to validate user logins
   const [userEmail, setEmail] = useState("");
   const [userPass, setPass] = useState("");
 
+  // handles when user attempts to login
+  const handleLogin = async () => {};
+
   return (
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-2">
-      <div className="flex flex-col items-center justify-center bg-gradient-to-br from-magenta to-chewed-gum p-12 text-white">
-        <Image
+      {/* Left side */}
+      <div className="animate-gradient flex flex-col items-center justify-center bg-gradient-to-br from-taffy to-baby-pink p-12 text-white">
+        {/* <Image
           src="/overlay.svg"
           alt="overlay"
           fill
           className="absolute z-0 mt-24 object-cover opacity-50"
-        />
+        /> */}
         <h1 className="mb-4 text-center text-5xl font-extrabold drop-shadow-md">
           Welcome Back!
         </h1>
@@ -25,12 +31,14 @@ export default function SignIn() {
         </p>
       </div>
 
+      {/* Right Side */}
       <div className="flex flex-col items-center justify-center bg-warm-white p-10">
         <div className="w-full max-w-md">
           <h2 className="mb-6 bg-gradient-to-r from-magenta to-chewed-gum bg-clip-text text-center text-4xl font-extrabold text-transparent">
             Login
           </h2>
 
+          {/* User inputs */}
           <div className="rounded-xl bg-baby-pink p-8 shadow-lg shadow-rose/40">
             <label className="mb-1 block font-medium text-rose">Email</label>
             <input
@@ -48,11 +56,15 @@ export default function SignIn() {
               required
             />
 
-            <button className="w-full rounded-lg bg-lavender py-3 font-semibold text-grape-jelly shadow shadow-grape-jelly/40 transition hover:bg-magenta hover:text-white">
+            <button
+              className="w-full rounded-lg bg-lavender py-3 font-semibold text-grape-jelly shadow shadow-grape-jelly/40 transition hover:bg-magenta hover:text-white"
+              onClick={handleLogin}
+            >
               Login
             </button>
           </div>
 
+          {/* Allow users to switch over to signup page to create a new account */}
           <Link
             href="/sign-up"
             className="mt-5 block text-center text-rose transition hover:text-taffy"
