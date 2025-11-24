@@ -10,9 +10,18 @@ type UserUpdates = {
   phone_number?: string;
 };
 
+type User = {
+  user_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  password: string;
+  phone_number?: string;
+};
+
 // TODO: autopopulated based on logged in user
 export default function Account() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
 
   const [typeUser, setType] = useState("Customer");
   const [userFname, setFName] = useState("");
@@ -40,8 +49,11 @@ export default function Account() {
     if (userPhone && userPhone !== user.phone_number)
       updates.phone_number = userPhone;
 
+    const updateFields = { ...updates };
+    delete updateFields.user_id;
+
     // if nothing changed, do nothing
-    if (Object.keys(updates).length === 0) {
+    if (Object.keys(updateFields).length === 0) {
       alert("No changes to save.");
       return;
     }
@@ -90,7 +102,7 @@ export default function Account() {
     setLName(u.last_name || "");
     setEmail(u.email || "");
     setAddress(u.address);
-    setPhone(u.phone || "");
+    setPhone(u.phone_number || "");
   }, []);
 
   return (

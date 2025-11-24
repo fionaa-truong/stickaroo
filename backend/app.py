@@ -140,20 +140,30 @@ def update_user():
     if not user:
         return {"error": "User not found"}, 404
     
-    #update fields provided
-    user.first_name = data.get("first_name", user.first_name)
-    user.last_name = data.get("last_name", user.last_name)
-    user.email = data.get("email", user.email)
-    user.password = data.get("password", user.password)
-    user.phone = data.get("phone", user.phone)
+    # Update only provided fields
+    if "first_name" in data:
+        user.first_name = data["first_name"]
+
+    if "last_name" in data:
+        user.last_name = data["last_name"]
+
+    if "email" in data:
+        user.email = data["email"]
+
+    if "password" in data:
+        user.password = data["password"]
+
+    if "phone_number" in data:
+        user.phone_number = data["phone_number"]
 
     try:
         database.session.commit()
-        return {"message": "User updated successfully", "user": user.to_dict()}
-    
+        return {"message": "User updated successfully"}
     except Exception as e:
         database.session.rollback()
         return {"error": str(e)}, 500
+
+
 
 # endpoint verifies logins
 @app.route("/login", methods=["POST"])
@@ -183,7 +193,7 @@ def login():
         # successful log in
         # keep track of user instance throughout the webapp once logged in
         user_data = {
-            "id": user.user_id,
+            "user_id": user.user_id,
             "user_type": user.user_type,
             "first_name": user.first_name,
             "last_name": user.last_name,
@@ -198,7 +208,9 @@ def login():
     except Exception as e:
         print("ERROR in /login", e)
         return {"error": str(e)}, 500
-    
+
+
+
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
