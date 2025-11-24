@@ -206,7 +206,9 @@ def get_products():
         products = Product.query.options(joinedload(Product.seller)).all()
         products_list = []
 
+        # iterate through each file in the database and store it in local variables
         for product in products:
+            # create a dictionary with user info for each row
             products_dict = {
                 "id": product.product_id,
                 "name": product.product_name,
@@ -217,8 +219,10 @@ def get_products():
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
             }
 
+            # append each product object into list
             products_list.append(products_dict)
 
+        # return data as a JSON
         return jsonify({"products": products_list})
     
     except Exception as e:
@@ -252,9 +256,8 @@ def get_seller_products(seller_id):
     except Exception as e:
         print("ERROR IN /products/seller")
         return {"error": str(e)}, 500
-        database.session.rollback()
-        return {"error": str(e)}, 500
 
+# enable sellers to create a new product and store it into the database
 @app.route("/products", methods=["POST"])
 def create_product():
     try:
@@ -273,21 +276,23 @@ def create_product():
         if not seller_id: missing_fields.append("sellerId")
         if not file: missing_fields.append("image")
 
-        # displays errors for missing fields, missing image, or invalid image
+        # displays errors for missing fields
         if missing_fields:
             return {"error": f"Missing fields: {', '.join(missing_fields)}"}, 400
         
+        # displays errors for missing image file
         if file.filename == '':
             return {"error": "No image selected"}, 400
 
+        # displays errors for invalid image format
         if not allowed_file(file.filename):
             return {"error": "Invalid image file"}, 400
 
         # save image
         filename = secure_filename(file.filename)
         unique_filename = f"{int(time.time())}_{uuid.uuid4().hex[:8]}_{filename}" # file is stored in the database with a unique ID to prevent duplicates
-        file_path = os.path.join(app.config["UPLOAD_FOLDER"], unique_filename)
-        file.save(file_path)
+        file_path = os.path.join(app.config["UPLOAD_FOLDER"], unique_filename) # file path in local development starts in the upload folder
+        file.save(file_path) # save the local file path
         print(f"File saved to: {file_path}")
 
         # convert price/stock to proper types
@@ -312,6 +317,7 @@ def create_product():
             seller_id=seller_id
         )
 
+        # add the new product and its correlating info to the database
         database.session.add(new_product)
         database.session.commit()
         database.session.refresh(new_product)
@@ -319,6 +325,7 @@ def create_product():
         # location of the uploaded image is in the "uploads" folder
         image_url = f"/uploads/{unique_filename}" 
 
+        # return the new product's details
         return {
             "id": new_product.product_id,
             "name": new_product.product_name,

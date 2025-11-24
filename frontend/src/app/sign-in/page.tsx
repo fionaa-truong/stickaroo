@@ -61,7 +61,7 @@ export default function SignIn() {
       </div>
 
       {/* Right Side */}
-      <div className="flex flex-col items-center justify-center bg-warm-white p-10">
+      <div className="z-10 flex flex-col items-center justify-center bg-warm-white p-10">
         <div className="w-full max-w-md">
           <h2 className="mb-6 bg-gradient-to-r from-magenta to-chewed-gum bg-clip-text text-center text-4xl font-extrabold text-transparent">
             Login
