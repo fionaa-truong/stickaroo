@@ -33,13 +33,19 @@ def db_test():
     except Exception as e:
         return jsonify(success=False, error=str(e)), 500
 
+# get/view users from user table
 @app.route("/users")
 def users():
     try:
+        # get all users from table
         all_users = User.query.all()
+
+        # list that will store user objects and will be returned to display
         user_list = []
 
+        # iterate over every row in user table
         for user in all_users:
+            # create a dictionary with user info for each row
             user_dict = {
                 "user_id": user.user_id,
                 "user_type": user.user_type,
@@ -50,6 +56,7 @@ def users():
                 "phone_number": user.phone_number,
             }
 
+            # append each user object into list
             user_list.append(user_dict)
         
         return {"users": user_list}
@@ -58,9 +65,12 @@ def users():
         print("ERROR IN /users:", e)
         return {"error": str(e)}, 500
 
+# adds new users when registered in signup
 @app.route("/users", methods=["POST"])
 def add_user():
     try:
+
+        # request json contents from the frontend
         data = request.get_json()
         user_type = data.get("user_type")
         first_name = data.get("first_name")
@@ -71,9 +81,11 @@ def add_user():
         password = data.get("password")
         phone_number = data.get("phone_number")
 
+        # unable to proceed if missing required fields
         if not first_name or not last_name or not email or not password:
             return {"error": "Missing name, email, password!"}, 400
 
+        # create a new instance/row
         new_user = User(
             user_type=user_type,
             first_name=first_name,
@@ -83,6 +95,7 @@ def add_user():
             phone_number=phone_number
         )
 
+        # add user into user table in database
         database.session.add(new_user)
         database.session.commit()
 
@@ -100,6 +113,78 @@ def add_user():
 @app.route("/add-user", methods=["GET"])
 def add_user_page():
     return render_template("add_user.html")
+
+# update user info
+@app.route("/update_user", methods=["PUT"])
+def update_user():
+    data = request.get_json()
+    user_id = data.get("user_id")
+
+    # find user
+    user = User.query.get(user_id)
+    if not user:
+        return {"error": "User not found"}, 404
+    
+    #update fields provided
+    user.first_name = data.get("first_name", user.first_name)
+    user.last_name = data.get("last_name", user.last_name)
+    user.email = data.get("email", user.email)
+    user.password = data.get("password", user.password)
+    user.phone = data.get("phone", user.phone)
+
+    try:
+        database.session.commit()
+        return {"message": "User updated successfully", "user": user.to_dict()}
+    except Exception as e:
+        database.session.rollback()
+        return {"error": str(e)}, 500
+
+
+
+# endpoint verifies logins
+@app.route("/login", methods=["POST"])
+def login():
+    try:
+
+        # request json contents(email and password) from frontend
+        data = request.get_json()
+        email = data.get("email")
+        password = data.get("password")
+
+        # cannot proceed if any of the fields are missing
+        if not email or not password:
+            return {"error": "Missing email or password"}, 400
+        
+        # check if specified user email exists in database
+        user = User.query.filter_by(email=email).first()
+
+        # if user does not exist, then cannot proceed
+        if not user:
+            return {"error": "User does not exist"}, 404
+        
+        # if it is the wrong password, then cannot proceed
+        if user.password != password:
+            return {"error": "Incorrect password"}, 401
+        
+        # successful log in
+        # keep track of user instance throughout the webapp once logged in
+        user_data = {
+            "id": user.user_id,
+            "user_type": user.user_type,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "password": user.password,
+            "phone_number": user.phone_number,
+
+        }
+
+        return {"message": "Login successful", "user": user_data}, 200
+    
+    except Exception as e:
+        print("ERROR in /login", e)
+        return {"error": str(e)}, 500
+
 
 
 @app.route("/products", methods=["GET"])

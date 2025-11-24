@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 // page used for logins, validate existing user
 export default function SignIn() {
@@ -10,19 +11,47 @@ export default function SignIn() {
   const [userEmail, setEmail] = useState("");
   const [userPass, setPass] = useState("");
 
+  const router = useRouter();
+
   // handles when user attempts to login
-  const handleLogin = async () => {};
+  const handleLogin = async () => {
+    try {
+      // fetch backend endpoint
+      const res = await fetch("http://localhost:5001/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: userEmail, password: userPass }),
+      });
+
+      const data = await res.json();
+
+      // error checking
+      if (!res.ok) {
+        alert(data.error || "Login failed");
+        return;
+      }
+
+      // store user info
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // if successful, direct user to account page
+      router.push("/account");
+    } catch (err) {
+      console.error("Login error:", err);
+      alert("Unable to login :(");
+    }
+  };
 
   return (
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-2">
       {/* Left side */}
       <div className="animate-gradient flex flex-col items-center justify-center bg-gradient-to-br from-taffy to-baby-pink p-12 text-white">
-        <Image
+        {/* <Image
           src="/overlay.svg"
           alt="overlay"
           fill
           className="absolute z-0 mt-24 object-cover opacity-50"
-        />
+        /> */}
         <h1 className="mb-4 text-center text-5xl font-extrabold drop-shadow-md">
           Welcome Back!
         </h1>

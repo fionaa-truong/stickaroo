@@ -19,6 +19,17 @@ class User(database.Model):
     
     products = relationship("Product", back_populates="seller")
 
+    def to_dict(self):
+        return {
+            "id": self.user_id,
+            "user_type": self.user_type,
+            "first_name": self.first_name,
+            "last_name": self.last_name,
+            "email": self.email,
+            "password": self.password,
+            "phone_number": self.phone_number,
+        }
+
 class Product(database.Model):
     __tablename__ = 'product'
     
