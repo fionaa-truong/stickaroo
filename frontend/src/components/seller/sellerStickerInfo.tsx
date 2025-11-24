@@ -8,6 +8,7 @@ type sellerStickerInfoProps = {
   productName: string;
   price: number;
   stock: number;
+  imageUrl: string;
   onEdit?: (name: string, price: number, stock: number) => void;
 };
 
@@ -15,6 +16,7 @@ export default function SellerStickerInfo({
   productName,
   price,
   stock,
+  imageUrl,
   onEdit,
 }: sellerStickerInfoProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -38,12 +40,8 @@ export default function SellerStickerInfo({
   return (
     <>
       <div className="flex flex-col gap-2">
-        {/* TODO: make the url dynamic */}
         <div className="relative w-fit">
-          <StickerCard
-            stickerName={productName}
-            stickerUrl="/stickers/samoyed_stk.png"
-          />
+          <StickerCard stickerName={productName} stickerUrl={imageUrl} />
           <Image
             src="/icons/edit.svg"
             alt="Edit icon"
@@ -68,8 +66,8 @@ export default function SellerStickerInfo({
           <div className="flex w-[500px] gap-5 rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-center">
               {/* TODO: make image dynamic */}
-              <Image
-                src="/stickers/samoyed_stk.png"
+              <img
+                src={imageUrl}
                 alt="Sticker preview"
                 width={200}
                 height={200}

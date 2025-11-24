@@ -7,6 +7,7 @@ export default function NewProduct() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [price, setPrice] = useState<number>(0);
   const [stock, setStock] = useState<number>(1);
@@ -15,7 +16,25 @@ export default function NewProduct() {
 
   // TEMP SELLER ID
   // TODO: dynamically obtain
-  const sellerId = 1;
+  const sellerId = 3;
+
+  useEffect(() => {
+    console.log("=== FILE INPUT DEBUG ===");
+    console.log("File input element:", fileInputRef.current);
+    console.log("Files in input:", fileInputRef.current?.files);
+    console.log("Number of files:", fileInputRef.current?.files?.length);
+    if (fileInputRef.current?.files?.[0]) {
+      const file = fileInputRef.current.files[0];
+      console.log("File details:", {
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        lastModified: file.lastModified,
+      });
+    }
+    console.log("Image preview URL:", imagePreview);
+    console.log("========================");
+  }, [imagePreview, fileInputRef.current?.files]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -38,13 +57,24 @@ export default function NewProduct() {
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setImagePreview(url);
-      setFormErrors((errors) =>
-        errors.filter((error) => error !== "Product image is required!")
-      );
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setFormErrors((errors) => [
+        ...errors,
+        "Please upload a valid image file!",
+      ]);
+      return;
     }
+
+    setSelectedFile(file);
+
+    const url = URL.createObjectURL(file);
+    setImagePreview(url);
+
+    setFormErrors((errors) =>
+      errors.filter((error) => error !== "Product image is required!")
+    );
   };
 
   const validateForm = () => {
@@ -62,11 +92,14 @@ export default function NewProduct() {
       errors.push("Stock cannot be negative!");
     }
 
-    if (!imagePreview) {
+    if (!selectedFile) {
       errors.push("Product image is required!");
     }
 
     setFormErrors(errors);
+    console.log("Validation errors:", errors);
+    console.log("Selected file:", selectedFile);
+
     return errors.length === 0;
   };
 
@@ -75,50 +108,76 @@ export default function NewProduct() {
     setPrice(0);
     setStock(1);
     setImagePreview(null);
+    setSelectedFile(null);
     setFormErrors([]);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
+
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
     }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("=== SAVE BUTTON CLICKED ===");
+    console.log("Selected file:", selectedFile);
 
     if (!validateForm()) {
-      console.log("Failed form validation");
+      console.log("Form validation failed");
       return;
     }
 
-    const newProduct = {
-      name,
-      price,
-      stock,
-      imageUrl: imagePreview,
-      sellerId: sellerId,
-    };
+    console.log("Form validation passed!");
 
-    console.log("Sending product data to backend: ", newProduct);
+    if (!selectedFile) {
+      console.log("ERROR: No file found after validation passed!");
+      setFormErrors(["File upload error - please try again"]);
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("price", price.toString());
+    formData.append("stock", stock.toString());
+    formData.append("sellerId", sellerId.toString());
+    formData.append("image", selectedFile);
+
+    console.log("FormData created with file:", selectedFile.name);
 
     try {
-      const res = await fetch("http://localhost:5001/products", {
+      console.log("Sending request to backend...");
+
+      // Test endpoint first
+      const testRes = await fetch("http://localhost:5001/test-upload", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newProduct),
+        body: formData,
       });
 
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
+      const testData = await testRes.json();
+      console.log("Test upload response:", testData);
+
+      if (testRes.ok) {
+        // If test passes, create product
+        const res = await fetch("http://localhost:5001/products", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          console.log("Product created successfully:", data);
+          setIsModalOpen(true);
+          setFormErrors([]);
+          handleCancel();
+        } else {
+          const errorData = await res.json();
+          throw new Error(errorData.error || "Failed to create product");
+        }
+      } else {
+        throw new Error(testData.error || "Test upload failed");
       }
-
-      const data = await res.json();
-      console.log("Created product:", data);
-      setIsModalOpen(true);
-      setFormErrors([]);
-
-      handleCancel();
-    } catch (error) {
-      console.error("Error creating product: ", error);
-      setFormErrors(["Failed to create new product."]);
+    } catch (error: any) {
+      console.error("Error creating product:", error);
+      setFormErrors([error.message || "Failed to create new product."]);
     }
   };
 
@@ -151,7 +210,6 @@ export default function NewProduct() {
                   height={40}
                 />
                 <input
-                  ref={fileInputRef}
                   type="file"
                   accept="image/*"
                   className="hidden"
@@ -162,7 +220,7 @@ export default function NewProduct() {
           </div>
 
           {/* missing image */}
-          {formErrors.includes("Product image is required") && (
+          {formErrors.includes("Product image is required!") && (
             <p className="text-sm text-red-600">Product image is required!</p>
           )}
         </div>
@@ -251,12 +309,24 @@ export default function NewProduct() {
             >
               Cancel
             </button>
-
             <button
               type="submit"
               className="rounded-md border border-grape-jelly bg-lilac px-4 py-1 text-sm text-white hover:bg-mauve"
             >
               Save
+            </button>
+
+            {/* Temporary debug button */}
+            <button
+              type="button"
+              onClick={() => {
+                console.log("Selected file:", selectedFile);
+                console.log("File input files:", fileInputRef.current?.files);
+                console.log("Image preview:", imagePreview);
+              }}
+              className="mt-2 bg-gray-500 p-2 text-sm text-white"
+            >
+              Debug State
             </button>
           </div>
         </div>

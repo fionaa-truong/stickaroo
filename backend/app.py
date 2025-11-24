@@ -1,12 +1,11 @@
-import traceback
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+import traceback, time, uuid
+from flask import Flask, render_template, request, redirect, url_for, jsonify, request, send_from_directory
 from flask_cors import CORS
 from sqlalchemy import text
 from sqlalchemy.orm import joinedload
-from sqlalchemy.orm import joinedload
+from werkzeug.utils import secure_filename
 import os
 from db import database
-from models import User, Product
 from models import User, Product
 
 app = Flask(__name__)
@@ -18,10 +17,64 @@ DB_HOST = os.getenv("DB_HOST", "db")
 DB_NAME = os.getenv("DB_NAME", "stickaroo")
 
 DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:3306/{DB_NAME}"
+
+UPLOAD_FOLDER = "uploads/"
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
+
 app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
 database.init_app(app)
+
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route("/test-upload", methods=["POST"])
+def test_upload():
+    try:
+        print("=== TEST UPLOAD ENDPOINT HIT ===")
+        print("Request method:", request.method)
+        print("Content-Type:", request.headers.get('Content-Type'))
+        print("Content-Length:", request.headers.get('Content-Length'))
+        
+        print("Form data received:")
+        for key in request.form:
+            print(f"  {key}: {request.form[key]}")
+        
+        print("Files received:")
+        for key in request.files:
+            file = request.files[key]
+            print(f"  {key}: {file.filename} (size: {len(file.read())} bytes)")
+            file.seek(0)  # Reset file pointer for future reads
+        
+        return jsonify({
+            "success": True,
+            "message": "Test upload successful",
+            "form_fields": list(request.form.keys()),
+            "file_fields": list(request.files.keys()),
+            "received_data": {
+                "name": request.form.get("name"),
+                "price": request.form.get("price"), 
+                "stock": request.form.get("stock"),
+                "sellerId": request.form.get("sellerId"),
+                "has_image": 'image' in request.files
+            }
+        })
+        
+    except Exception as e:
+        print("Error in test upload:", str(e))
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/uploads/<filename>")
+def uploaded_file(filename):
+    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
 # remove or change later
 @app.route("/api/db-test")
@@ -115,7 +168,7 @@ def get_products():
                 "name": product.product_name,
                 "price": float(product.price),
                 "stock": product.stock,
-                "image_url": product.image_url,
+                "image_url": f"/uploads/{product.image_url}",
                 "seller_id": product.seller_id,
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
             }
@@ -139,11 +192,11 @@ def get_seller_products(seller_id):
 
         for product in products:
             products_dict = {
-                "id": product.id,
-                "name": product.name,
-                "price": product.price,
+                "id": product.product_id,
+                "name": product.product_name,
+                "price": float(product.price),
                 "stock": product.stock,
-                "image_url": product.image_url,
+                "image_url": f"/uploads/{product.image_url}",  # Add /uploads/ prefix
                 "seller_id": product.seller_id,
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
             }
@@ -153,69 +206,84 @@ def get_seller_products(seller_id):
         return jsonify({"products": products_list})
     
     except Exception as e:
-        print("ERROR IN /products")
+        print("ERROR IN /products/seller")
         return {"error": str(e)}, 500
 
 @app.route("/products", methods=["POST"])
 def create_product():
     try:
-        data = request.json
-        print("Received product data:", data) # DELETE LATER
+        name = request.form.get("name")
+        price = request.form.get("price")
+        stock = request.form.get("stock")
+        seller_id = request.form.get("sellerId")
+        file = request.files.get("image")
 
-        name = data.get("name")
-        price = data.get("price")
-        stock = data.get("stock")
-        image_url = data.get("imageUrl")
-        seller_id = data.get("sellerId") 
-        product_id = data.get("productId")
+        # validate inputs
+        missing_fields = []
+        if not name: missing_fields.append("name")
+        if not price: missing_fields.append("price")
+        if not stock: missing_fields.append("stock")
+        if not seller_id: missing_fields.append("sellerId")
+        if not file: missing_fields.append("image")
 
-        print(f"Parsed data - name: {name}, price: {price}, stock: {stock}, seller_id: {seller_id}")  # DELETE LATER
-
-        if not name or price is None or stock is None or not seller_id or not product_id:
-            print("Missing required fields")
-            return {"error": "Missing required fields!"}, 400
+        if missing_fields:
+            return {"error": f"Missing fields: {', '.join(missing_fields)}"}, 400
         
-        # verify seller
+        if file.filename == '':
+            return {"error": "No file selected"}, 400
+
+        if not allowed_file(file.filename):
+            return {"error": "Invalid image file"}, 400
+
+        # save image
+        filename = secure_filename(file.filename)
+        unique_filename = f"{int(time.time())}_{uuid.uuid4().hex[:8]}_{filename}"
+        file_path = os.path.join(app.config["UPLOAD_FOLDER"], unique_filename)
+        file.save(file_path)
+        print(f"File saved to: {file_path}")
+
+        # convert price/stock to proper types
+        price = float(price)
+        stock = int(stock)
+        seller_id = int(seller_id)
+
+        # verify seller exists
         seller = User.query.filter_by(user_id=seller_id).first()
         if not seller:
-            print(f"Seller not found with ID: {seller_id}")
-            return {"error": "Seller not found!"}, 404
+            return {"error": "Seller not found"}, 404
+        
+        if seller.user_type != "seller":
+            return {"error": "User is not a seller"}, 400
 
-        if seller.user_type != 'seller':
-            print(f"User is not a seller. User type: {seller.user_type}")
-            return {"error": "User is not a seller!"}, 400
-
+        # create product
         new_product = Product(
-            product_id=product_id,
             product_name=name,
             price=price,
-            stock=stock, 
-            image_url=image_url,
+            stock=stock,
+            image_url=unique_filename,
             seller_id=seller_id
         )
 
         database.session.add(new_product)
         database.session.commit()
-
-        print("Product committed to database") # DELTE LATER
-
         database.session.refresh(new_product)
 
-        product_data = {
+        image_url = f"/uploads/{unique_filename}"
+
+        return {
             "id": new_product.product_id,
             "name": new_product.product_name,
             "price": float(new_product.price),
             "stock": new_product.stock,
-            "image_url": new_product.image_url,
+            "image_url": image_url,
             "seller_id": new_product.seller_id,
-            "seller_name": f"{seller.first_name} {seller.last_name}",
-        }
-
-        # convert the added product object into a JSON with a successful HTTP status code
-        return jsonify(product_data), 201 
+            "seller_name": f"{seller.first_name} {seller.last_name}"
+        }, 201
     
     except Exception as e:
-        print("ERROR IN /products POST:", e)
+        print("ERROR IN /products POST:", str(e))
+        print("Traceback:")
+        traceback.print_exc()
         database.session.rollback()
         return {"error": str(e)}, 500
 

@@ -45,6 +45,7 @@ export default function EditProducts() {
                 productName={product.name}
                 price={product.price}
                 stock={product.stock}
+                imageUrl={`http://localhost:5001${product.image_url}`}
                 onEdit={(name, price, stock) =>
                   handleEdit(i, name, price, stock)
                 }
