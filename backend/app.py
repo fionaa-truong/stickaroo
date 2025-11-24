@@ -130,7 +130,7 @@ def update_user():
     user.last_name = data.get("last_name", user.last_name)
     user.email = data.get("email", user.email)
     user.password = data.get("password", user.password)
-    user.phone = data.get("phone", user.phone)
+    user.phone_number = data.get("phone", user.phone_number)
 
     try:
         database.session.commit()
