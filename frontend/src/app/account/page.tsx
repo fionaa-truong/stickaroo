@@ -1,9 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 
+type UserUpdates = {
+  user_id: number;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  password?: string;
+  phone_number?: string;
+};
+
 // TODO: autopopulated based on logged in user
 export default function Account() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState(null);
 
   const [typeUser, setType] = useState("Customer");
   const [userFname, setFName] = useState("");
@@ -13,13 +22,75 @@ export default function Account() {
   const [userAddress, setAddress] = useState("");
   const [userPhone, setPhone] = useState("");
 
-  const handleSaveChanges = async () => {};
+  const handleSaveChanges = async () => {
+    const updates: UserUpdates = {
+      user_id: user.user_id,
+    };
 
-  useEffect(() => {
-    const saved = localStorage.getItem("stickarooUser");
-    if (saved) {
-      setUser(JSON.parse(saved));
+    if (userFname && userFname !== user.first_name)
+      updates.first_name = userFname;
+
+    if (userLname && userLname !== user.last_name)
+      updates.last_name = userLname;
+
+    if (userEmail && userEmail !== user.email) updates.email = userEmail;
+
+    if (userPass && userPass !== user.password) updates.password = userPass;
+
+    if (userPhone && userPhone !== user.phone_number)
+      updates.phone_number = userPhone;
+
+    // if nothing changed, do nothing
+    if (Object.keys(updates).length === 0) {
+      alert("No changes to save.");
+      return;
     }
+
+    updates.user_id = user.user_id;
+
+    // const updatedInfo = {
+    //   user_id: user.user_id, //pulled from localStorage
+    //   first_name: userFname,
+    //   last_name: userLname,
+    //   email: userEmail,
+    //   password: userPass,
+    //   phone_number: userPhone,
+    // };
+
+    const res = await fetch("http://localhost:5001/update_user", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      // Merge updates into the user object
+      const newUser = { ...user, ...updates };
+
+      localStorage.setItem("user", JSON.stringify(newUser));
+      setUser(newUser);
+      alert("Saved!");
+    } else {
+      alert("Failed to update: " + data.error);
+    }
+  };
+
+  // load logged-in user from lcoal storage
+  useEffect(() => {
+    const saved = localStorage.getItem("user");
+    if (!saved) return;
+
+    const u = JSON.parse(saved);
+    setUser(u);
+
+    // prefill inputs with user info
+    setFName(u.first_name || "");
+    setLName(u.last_name || "");
+    setEmail(u.email || "");
+    setAddress(u.address);
+    setPhone(u.phone || "");
   }, []);
 
   return (
@@ -36,6 +107,7 @@ export default function Account() {
             type="text"
             name="first-name"
             onChange={(e) => setFName(e.target.value)}
+            value={userFname}
           ></input>
         </div>
 
@@ -46,6 +118,7 @@ export default function Account() {
             type="text"
             name="last-name"
             onChange={(e) => setLName(e.target.value)}
+            value={userLname}
           ></input>
         </div>
 
@@ -55,6 +128,7 @@ export default function Account() {
           type="email"
           name="email"
           onChange={(e) => setEmail(e.target.value)}
+          value={userEmail}
         ></input>
 
         <label className="col-span-2 text-lg text-rose">Password</label>
@@ -63,6 +137,7 @@ export default function Account() {
           type="password"
           name="password"
           onChange={(e) => setPass(e.target.value)}
+          value={userPass}
         ></input>
 
         <label className="col-span-2 text-lg text-rose">Address</label>
@@ -71,6 +146,7 @@ export default function Account() {
           type="text"
           name="address"
           onChange={(e) => setAddress(e.target.value)}
+          value={userAddress}
         ></input>
 
         <label className="col-span-2 text-lg text-rose">Phone Number</label>
@@ -79,6 +155,7 @@ export default function Account() {
           type="text"
           name="phone"
           onChange={(e) => setPhone(e.target.value)}
+          value={userPhone}
         ></input>
       </div>
 
