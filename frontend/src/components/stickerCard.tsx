@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 type stickerCardProps = {
   stickerName: string;
   stickerUrl: string;

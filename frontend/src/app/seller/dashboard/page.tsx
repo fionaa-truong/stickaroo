@@ -9,9 +9,8 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* TODO: Need to obtain seller name dynamically */}
       <h1 className="animate-gradient my-8 bg-gradient-to-r from-magenta via-taffy to-cherry-blossom bg-clip-text text-center text-4xl font-extrabold text-transparent">
-        Hi [Seller Name]!
+        Seller Dashboard
       </h1>
 
       <div className="flex flex-row items-center justify-center gap-10">

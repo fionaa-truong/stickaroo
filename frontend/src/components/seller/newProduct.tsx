@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 export default function NewProduct() {
+  // initialize states/variables
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -18,24 +19,7 @@ export default function NewProduct() {
   // TODO: dynamically obtain
   const sellerId = 3;
 
-  useEffect(() => {
-    console.log("=== FILE INPUT DEBUG ===");
-    console.log("File input element:", fileInputRef.current);
-    console.log("Files in input:", fileInputRef.current?.files);
-    console.log("Number of files:", fileInputRef.current?.files?.length);
-    if (fileInputRef.current?.files?.[0]) {
-      const file = fileInputRef.current.files[0];
-      console.log("File details:", {
-        name: file.name,
-        type: file.type,
-        size: file.size,
-        lastModified: file.lastModified,
-      });
-    }
-    console.log("Image preview URL:", imagePreview);
-    console.log("========================");
-  }, [imagePreview, fileInputRef.current?.files]);
-
+  // handles mouse clicks outside of the pop out by closing the pop up
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -55,6 +39,7 @@ export default function NewProduct() {
     };
   }, [isModalOpen]);
 
+  // upload images to the database
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -77,24 +62,14 @@ export default function NewProduct() {
     );
   };
 
+  // checks for invalid user entries
   const validateForm = () => {
     const errors: string[] = [];
 
-    if (!name.trim()) {
-      errors.push("Product name is required!");
-    }
-
-    if (price <= 0) {
-      errors.push("Price must be greater than 0!");
-    }
-
-    if (stock < 0) {
-      errors.push("Stock cannot be negative!");
-    }
-
-    if (!selectedFile) {
-      errors.push("Product image is required!");
-    }
+    if (!name.trim()) errors.push("Product name is required!");
+    if (price <= 0) errors.push("Price must be greater than 0!");
+    if (stock < 0) errors.push("Stock cannot be negative!");
+    if (!selectedFile) errors.push("Product image is required!");
 
     setFormErrors(errors);
     console.log("Validation errors:", errors);
@@ -103,6 +78,7 @@ export default function NewProduct() {
     return errors.length === 0;
   };
 
+  // clears the form when cancelling the ability to add a new product
   const handleCancel = () => {
     setName("");
     setPrice(0);
@@ -111,14 +87,15 @@ export default function NewProduct() {
     setSelectedFile(null);
     setFormErrors([]);
 
-    if (imagePreview) {
-      URL.revokeObjectURL(imagePreview);
-    }
+    if (imagePreview) URL.revokeObjectURL(imagePreview);
   };
 
+  // sends information to backend via save button
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("=== SAVE BUTTON CLICKED ===");
+
+    // log errors for debugging
+    console.log("Save button clicked!");
     console.log("Selected file:", selectedFile);
 
     if (!validateForm()) {
@@ -126,14 +103,13 @@ export default function NewProduct() {
       return;
     }
 
-    console.log("Form validation passed!");
-
     if (!selectedFile) {
       console.log("ERROR: No file found after validation passed!");
       setFormErrors(["File upload error - please try again"]);
       return;
     }
 
+    // data to send to the backend
     const formData = new FormData();
     formData.append("name", name);
     formData.append("price", price.toString());
@@ -141,39 +117,22 @@ export default function NewProduct() {
     formData.append("sellerId", sellerId.toString());
     formData.append("image", selectedFile);
 
-    console.log("FormData created with file:", selectedFile.name);
-
+    // attempt to send new product data to the backend
     try {
-      console.log("Sending request to backend...");
-
-      // Test endpoint first
-      const testRes = await fetch("http://localhost:5001/test-upload", {
+      const res = await fetch("http://localhost:5001/products", {
         method: "POST",
         body: formData,
       });
 
-      const testData = await testRes.json();
-      console.log("Test upload response:", testData);
-
-      if (testRes.ok) {
-        // If test passes, create product
-        const res = await fetch("http://localhost:5001/products", {
-          method: "POST",
-          body: formData,
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          console.log("Product created successfully:", data);
-          setIsModalOpen(true);
-          setFormErrors([]);
-          handleCancel();
-        } else {
-          const errorData = await res.json();
-          throw new Error(errorData.error || "Failed to create product");
-        }
+      if (res.ok) {
+        const data = await res.json();
+        console.log("Product created successfully:", data);
+        setIsModalOpen(true); // pop up showing success
+        setFormErrors([]);
+        handleCancel(); // clears the form
       } else {
-        throw new Error(testData.error || "Test upload failed");
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to create product");
       }
     } catch (error: any) {
       console.error("Error creating product:", error);
@@ -181,6 +140,7 @@ export default function NewProduct() {
     }
   };
 
+  // closes the pop up
   const closeModal = () => {
     setIsModalOpen(false);
   };
@@ -190,7 +150,7 @@ export default function NewProduct() {
       <h1 className="my-5 text-3xl text-magenta">Fill in product details</h1>
 
       <form onSubmit={handleSave} className="flex flex-row gap-10">
-        {/* Display image/import image */}
+        {/* Display/import image image */}
         <div className="flex flex-col items-center gap-3">
           <div className="relative flex h-64 w-64 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-cherry-blossom bg-baby-pink">
             {imagePreview ? (
@@ -225,6 +185,7 @@ export default function NewProduct() {
           )}
         </div>
 
+        {/* product information fields to fill out */}
         <div className="flex flex-col items-end justify-center gap-5 text-rose">
           <div className="flex flex-row gap-3">
             <label>Name:</label>
@@ -250,8 +211,8 @@ export default function NewProduct() {
             <label>Unit Price:</label>
             <input
               type="number"
-              step="0.01"
-              min="0.01"
+              step="0.01" // increment by 0.01
+              min="0.01" // minimum value is 0.01
               value={price}
               onChange={(e) => {
                 const value = e.target.value;
@@ -263,9 +224,8 @@ export default function NewProduct() {
                     (err) => err !== "Price must be greater than 0!"
                   );
 
-                  if (newPrice === 0) {
+                  if (newPrice === 0)
                     updated.push("Price must be greater than 0!");
-                  }
 
                   return updated;
                 });
@@ -290,9 +250,8 @@ export default function NewProduct() {
                     (err) => err !== "Stock must be greater than 0!"
                   );
 
-                  if (newStock === 0) {
+                  if (newStock === 0)
                     updated.push("Stock must be greater than 0!");
-                  }
 
                   return updated;
                 });
@@ -301,6 +260,7 @@ export default function NewProduct() {
             />
           </div>
 
+          {/* Buttons to save or cancel entered data */}
           <div className="mt-3 flex justify-end gap-5">
             <button
               type="button"
@@ -314,19 +274,6 @@ export default function NewProduct() {
               className="rounded-md border border-grape-jelly bg-lilac px-4 py-1 text-sm text-white hover:bg-mauve"
             >
               Save
-            </button>
-
-            {/* Temporary debug button */}
-            <button
-              type="button"
-              onClick={() => {
-                console.log("Selected file:", selectedFile);
-                console.log("File input files:", fileInputRef.current?.files);
-                console.log("Image preview:", imagePreview);
-              }}
-              className="mt-2 bg-gray-500 p-2 text-sm text-white"
-            >
-              Debug State
             </button>
           </div>
         </div>
@@ -347,6 +294,7 @@ export default function NewProduct() {
           </div>
         )}
 
+      {/* success pop up */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div

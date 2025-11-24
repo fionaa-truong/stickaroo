@@ -65,7 +65,6 @@ export default function SellerStickerInfo({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="flex w-[500px] gap-5 rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-center">
-              {/* TODO: make image dynamic */}
               <img
                 src={imageUrl}
                 alt="Sticker preview"

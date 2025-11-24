@@ -34,44 +34,6 @@ if not os.path.exists(UPLOAD_FOLDER):
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
-@app.route("/test-upload", methods=["POST"])
-def test_upload():
-    try:
-        print("=== TEST UPLOAD ENDPOINT HIT ===")
-        print("Request method:", request.method)
-        print("Content-Type:", request.headers.get('Content-Type'))
-        print("Content-Length:", request.headers.get('Content-Length'))
-        
-        print("Form data received:")
-        for key in request.form:
-            print(f"  {key}: {request.form[key]}")
-        
-        print("Files received:")
-        for key in request.files:
-            file = request.files[key]
-            print(f"  {key}: {file.filename} (size: {len(file.read())} bytes)")
-            file.seek(0)  # Reset file pointer for future reads
-        
-        return jsonify({
-            "success": True,
-            "message": "Test upload successful",
-            "form_fields": list(request.form.keys()),
-            "file_fields": list(request.files.keys()),
-            "received_data": {
-                "name": request.form.get("name"),
-                "price": request.form.get("price"), 
-                "stock": request.form.get("stock"),
-                "sellerId": request.form.get("sellerId"),
-                "has_image": 'image' in request.files
-            }
-        })
-        
-    except Exception as e:
-        print("Error in test upload:", str(e))
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
-
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
