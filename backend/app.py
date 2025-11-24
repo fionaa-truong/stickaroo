@@ -116,7 +116,6 @@ def add_user():
 def add_user_page():
     return render_template("add_user.html")
 
-
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
@@ -158,7 +157,7 @@ def get_seller_products(seller_id):
                 "name": product.product_name,
                 "price": float(product.price),
                 "stock": product.stock,
-                "image_url": f"/uploads/{product.image_url}",  # Add /uploads/ prefix
+                "image_url": f"/uploads/{product.image_url}", 
                 "seller_id": product.seller_id,
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
             }
@@ -174,6 +173,7 @@ def get_seller_products(seller_id):
 @app.route("/products", methods=["POST"])
 def create_product():
     try:
+        # retrieves values from frontend UI
         name = request.form.get("name")
         price = request.form.get("price")
         stock = request.form.get("stock")
@@ -188,18 +188,19 @@ def create_product():
         if not seller_id: missing_fields.append("sellerId")
         if not file: missing_fields.append("image")
 
+        # displays errors for missing fields, missing image, or invalid image
         if missing_fields:
             return {"error": f"Missing fields: {', '.join(missing_fields)}"}, 400
         
         if file.filename == '':
-            return {"error": "No file selected"}, 400
+            return {"error": "No image selected"}, 400
 
         if not allowed_file(file.filename):
             return {"error": "Invalid image file"}, 400
 
         # save image
         filename = secure_filename(file.filename)
-        unique_filename = f"{int(time.time())}_{uuid.uuid4().hex[:8]}_{filename}"
+        unique_filename = f"{int(time.time())}_{uuid.uuid4().hex[:8]}_{filename}" # file is stored in the database with a unique ID to prevent duplicates
         file_path = os.path.join(app.config["UPLOAD_FOLDER"], unique_filename)
         file.save(file_path)
         print(f"File saved to: {file_path}")
@@ -217,7 +218,7 @@ def create_product():
         if seller.user_type != "seller":
             return {"error": "User is not a seller"}, 400
 
-        # create product
+        # create product and add it to the table using ORM instead of raw SQL queries
         new_product = Product(
             product_name=name,
             price=price,
@@ -230,7 +231,8 @@ def create_product():
         database.session.commit()
         database.session.refresh(new_product)
 
-        image_url = f"/uploads/{unique_filename}"
+        # location of the uploaded image is in the "uploads" folder
+        image_url = f"/uploads/{unique_filename}" 
 
         return {
             "id": new_product.product_id,
@@ -274,7 +276,7 @@ def update_product(prod_id):
             "name": product.product_name,
             "price": float(product.price),
             "stock": product.stock,
-            "image_url": product.image_url,
+            "image_url": f"/uploads/{product.image_url}", 
             "seller_id": product.seller_id,
             "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
         }

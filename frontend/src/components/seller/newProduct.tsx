@@ -13,7 +13,6 @@ export default function NewProduct() {
   const [price, setPrice] = useState<number>(0);
   const [stock, setStock] = useState<number>(1);
   const modalRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // TEMP SELLER ID
   // TODO: dynamically obtain

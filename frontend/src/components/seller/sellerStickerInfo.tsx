@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import StickerCard from "../stickerCard";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type sellerStickerInfoProps = {
   productName: string;
@@ -19,13 +19,61 @@ export default function SellerStickerInfo({
   imageUrl,
   onEdit,
 }: sellerStickerInfoProps) {
+  const modalRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editedName, setEditedName] = useState(productName);
   const [editedPrice, setEditedPrice] = useState(price);
   const [editedStock, setEditedStock] = useState(stock);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (isModalOpen) {
+      setEditedName(productName);
+      setEditedPrice(price);
+      setEditedStock(stock);
+      setFormErrors([]);
+    }
+  }, [isModalOpen, productName, price, stock]);
+
+  // handles mouse clicks outside of the pop out by closing the pop up
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        setIsModalOpen(false);
+      }
+    };
+
+    if (isModalOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isModalOpen]);
+
+  // checks for invalid user entries
+  const validateForm = () => {
+    const errors: string[] = [];
+
+    if (!editedName.trim()) errors.push("Product name is required!");
+    if (editedPrice <= 0) errors.push("Price must be greater than 0!");
+    if (editedStock < 0) errors.push("Stock cannot be negative!");
+
+    setFormErrors(errors);
+    console.log("Validation errors:", errors);
+
+    return errors.length === 0;
+  };
 
   const handleSave = () => {
-    // TODO: CONNECT WITH BACKEND
+    if (!validateForm()) {
+      return;
+    }
+
     if (onEdit) {
       onEdit(editedName, editedPrice, editedStock);
     }
@@ -35,6 +83,10 @@ export default function SellerStickerInfo({
   const handleDelete = () => {
     // TODO: CONNECT WITH BACKEND
     setIsModalOpen(false);
+  };
+
+  const clearError = (field: string) => {
+    setFormErrors((errors) => errors.filter((error) => !error.includes(field)));
   };
 
   return (
@@ -63,7 +115,10 @@ export default function SellerStickerInfo({
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="flex w-[500px] gap-5 rounded-xl bg-white p-6 shadow-xl">
+          <div
+            ref={modalRef}
+            className="flex w-[500px] gap-5 rounded-xl bg-white p-6 shadow-xl"
+          >
             <div className="flex items-center">
               <img
                 src={imageUrl}
@@ -82,9 +137,22 @@ export default function SellerStickerInfo({
                 Name
                 <input
                   value={editedName}
-                  onChange={(e) => setEditedName(e.target.value)}
-                  className="rounded-md border px-2 py-1"
+                  onChange={(e) => {
+                    setEditedName(e.target.value);
+                    clearError("name");
+                  }}
+                  className={`rounded-md border px-2 py-1 ${
+                    formErrors.some((error) => error.includes("name"))
+                      ? "border-red-500"
+                      : "border-lilac"
+                  }`}
+                  placeholder="Enter product name"
                 />
+                {formErrors.some((error) => error.includes("name")) && (
+                  <span className="mt-1 text-sm text-red-500">
+                    Product name is required
+                  </span>
+                )}
               </label>
 
               <label className="flex flex-col text-cherry-blossom">
@@ -92,21 +160,54 @@ export default function SellerStickerInfo({
                 <input
                   type="number"
                   step="0.01"
+                  min="0.01"
                   value={editedPrice}
-                  onChange={(e) => setEditedPrice(parseFloat(e.target.value))}
-                  className="rounded-md border px-2 py-1"
+                  onChange={(e) => {
+                    const value =
+                      e.target.value === "" ? 0 : parseFloat(e.target.value);
+                    setEditedPrice(value);
+                    clearError("Price");
+                  }}
+                  className={`rounded-md border px-2 py-1 ${
+                    formErrors.some((error) => error.includes("Price"))
+                      ? "border-red-500"
+                      : "border-lilac"
+                  }`}
+                  placeholder="0.00"
                 />
+                {formErrors.some((error) => error.includes("Price")) && (
+                  <span className="mt-1 text-sm text-red-500">
+                    Price must be greater than 0
+                  </span>
+                )}
               </label>
 
               <label className="flex flex-col text-cherry-blossom">
                 Stock
                 <input
                   type="number"
+                  min="0"
                   value={editedStock}
-                  onChange={(e) => setEditedStock(parseInt(e.target.value))}
-                  className="rounded-md border px-2 py-1"
+                  onChange={(e) => {
+                    const value =
+                      e.target.value === "" ? 0 : parseInt(e.target.value);
+                    setEditedStock(value);
+                    clearError("Stock");
+                  }}
+                  className={`rounded-md border px-2 py-1 ${
+                    formErrors.some((error) => error.includes("Stock"))
+                      ? "border-red-500"
+                      : "border-lilac"
+                  }`}
+                  placeholder="0"
                 />
+                {formErrors.some((error) => error.includes("Stock")) && (
+                  <span className="mt-1 text-sm text-red-500">
+                    Stock cannot be negative
+                  </span>
+                )}
               </label>
+
               <div className="mt-3 flex justify-between">
                 <button
                   onClick={handleDelete}
