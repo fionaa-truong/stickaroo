@@ -1,61 +1,31 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewProducts() {
-  const columns = [
-    "product_id",
-    "product_name",
-    "seller_name",
-    "price",
-    "stock",
-    "image_url",
-  ];
+  const columns = ["id", "name", "seller_name", "price", "stock", "image_url"];
 
-  // temp hard coded products
-  const products = [
-    {
-      product_id: 1,
-      product_name: "Capybara",
-      seller_name: "Alice",
-      price: "$2.50",
-      stock: "5",
-      image_url: "/stickers/capybara_stk.png",
-    },
-    {
-      product_id: 2,
-      product_name: "Fred",
-      seller_name: "Alice",
-      price: "$2.75",
-      stock: "8",
-      image_url: "/stickers/fred_stk.png",
-    },
-    {
-      product_id: 3,
-      product_name: "octocat_stk",
-      seller_name: "Bob",
-      price: "$3.00",
-      stock: "2",
-      image_url: "/stickers/octocat_stk.png",
-    },
-    {
-      product_id: 4,
-      product_name: "samoyed",
-      seller_name: "Alice",
-      price: "$1.50",
-      stock: "10",
-      image_url: "/stickers/samoyed_stk.png",
-    },
-    {
-      product_id: 5,
-      product_name: "Shiba",
-      seller_name: "Bob",
-      price: "$4.50",
-      stock: "10",
-      image_url: "/stickers/shiba_stk.png",
-    },
-  ];
+  // users = list of each user data entry
+  const [products, setProducts] = useState([]);
+
+  // fetch data from backend product endpoint
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        // fetch from backend
+        const res = await fetch("http://localhost:5001/products");
+        const data = await res.json();
+        // get list of products from backend, then store it to display on forntend
+        setProducts(data.products);
+      } catch (err) {
+        console.error("Error fetching users:", err);
+      }
+    }
+
+    // fetch products from backend everytime we render the page
+    fetchProducts();
+  }, []);
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProduct, setSelectedProduct] = useState("allProducts");
@@ -76,20 +46,20 @@ export default function ViewProducts() {
     if (selectedProduct !== "allProducts") {
       filtered = filtered.filter(
         (product) =>
-          product.product_name.toLowerCase() === selectedProduct.toLowerCase()
+          product.name.toLowerCase() === selectedProduct.toLowerCase()
       );
     }
 
     filtered = [...filtered].sort((a, b) => {
       switch (selectedSort) {
         case "ascProdID":
-          return a.product_id - b.product_id;
+          return a.id - b.id;
         case "descProdID":
-          return b.product_id - a.product_id;
+          return b.id - a.id;
         case "ascProdName":
-          return a.product_name.localeCompare(b.product_name);
+          return a.name.localeCompare(b.name);
         case "descProdName":
-          return b.product_name.localeCompare(a.product_name);
+          return b.name.localeCompare(a.name);
         case "ascPrice":
           return (
             parseFloat(a.price.replace("$", "")) -
@@ -118,7 +88,7 @@ export default function ViewProducts() {
   }, [products]);
 
   const productNames = useMemo(() => {
-    const names = products.map((product) => product.product_name);
+    const names = products.map((product) => product.name);
     return [...new Set(names)]; // remove duplicates
   }, [products]);
 
@@ -142,8 +112,8 @@ export default function ViewProducts() {
             <option value="allProducts">All Products</option>
             {/* Dynamically retrieve products */}
             {products.map((product) => (
-              <option key={product.product_id} value={product.product_name}>
-                {product.product_id} - {product.product_name}
+              <option key={product.id} value={product.name}>
+                {product.id} - {product.name}
               </option>
             ))}
           </select>
