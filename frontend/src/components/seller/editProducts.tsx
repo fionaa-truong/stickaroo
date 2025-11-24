@@ -69,6 +69,10 @@ export default function EditProducts() {
     }
   };
 
+  const handleDelete = (productId: number) => {
+    setProducts(products.filter((product) => product.id !== productId));
+  };
+
   return (
     <div className="flex flex-col items-center gap-5">
       {hasProducts ? (
@@ -78,9 +82,11 @@ export default function EditProducts() {
             {products.map((product, i) => (
               <SellerStickerInfo
                 key={product.id}
+                productId={product.id}
                 productName={product.name}
                 price={product.price}
                 stock={product.stock}
+                sellerId={sellerId}
                 imageUrl={
                   product.image_url.startsWith("/uploads/")
                     ? `http://localhost:5001${product.image_url}`
@@ -89,6 +95,7 @@ export default function EditProducts() {
                 onEdit={(name, price, stock) =>
                   handleEdit(i, name, price, stock)
                 }
+                onDelete={handleDelete}
               />
             ))}
           </div>

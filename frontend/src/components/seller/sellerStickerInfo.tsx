@@ -5,27 +5,35 @@ import StickerCard from "../stickerCard";
 import { useEffect, useRef, useState } from "react";
 
 type sellerStickerInfoProps = {
+  productId: number;
   productName: string;
   price: number;
   stock: number;
   imageUrl: string;
+  sellerId: number;
   onEdit?: (name: string, price: number, stock: number) => void;
+  onDelete?: (productId: number) => void;
 };
 
 export default function SellerStickerInfo({
+  productId,
   productName,
   price,
   stock,
   imageUrl,
+  sellerId,
   onEdit,
+  onDelete,
 }: sellerStickerInfoProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editedName, setEditedName] = useState(productName);
   const [editedPrice, setEditedPrice] = useState(price);
   const [editedStock, setEditedStock] = useState(stock);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [formErrors, setFormErrors] = useState<string[]>([]);
 
+  // form is reset to initial state if its closed without saving
   useEffect(() => {
     if (isModalOpen) {
       setEditedName(productName);
@@ -80,9 +88,42 @@ export default function SellerStickerInfo({
     setIsModalOpen(false);
   };
 
-  const handleDelete = () => {
-    // TODO: CONNECT WITH BACKEND
-    setIsModalOpen(false);
+  const handleDelete = async () => {
+    if (
+      !window.confirm(
+        `Are you sure you want to delete "${productName}"? This action cannot be undone.`
+      )
+    ) {
+      return;
+    }
+
+    setIsDeleting(true);
+
+    try {
+      const res = await fetch(`http://localhost:5001/products/${productId}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sellerId: sellerId }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to delete product");
+      }
+
+      const result = await res.json();
+      console.log("Product deleted successfully:", result);
+
+      if (onDelete) {
+        onDelete(productId);
+      }
+
+      setIsModalOpen(false);
+    } catch (error: any) {
+      console.error("Error deleting product:", error);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const clearError = (field: string) => {
@@ -211,9 +252,14 @@ export default function SellerStickerInfo({
               <div className="mt-3 flex justify-between">
                 <button
                   onClick={handleDelete}
-                  className="rounded-md bg-taffy px-4 py-1 text-sm text-white drop-shadow-md hover:bg-taffy/70"
+                  disabled={isDeleting}
+                  className={`rounded-md px-4 py-1 text-sm text-white drop-shadow-md ${
+                    isDeleting
+                      ? "cursor-not-allowed bg-gray-400"
+                      : "bg-red-500 hover:bg-red-600"
+                  }`}
                 >
-                  Delete
+                  {isDeleting ? "Deleting..." : "Delete"}
                 </button>
                 <div className="flex justify-end gap-3">
                   <button

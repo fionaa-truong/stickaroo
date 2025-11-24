@@ -263,7 +263,7 @@ def update_product(prod_id):
         product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first() 
         
         if not product:
-            return jsonify({"error": "Product not found or you don't have permission to edit it!"}), 404
+            return jsonify({"error": "Product not found!"}), 404
 
         product.product_name = name
         product.price = price
@@ -287,6 +287,36 @@ def update_product(prod_id):
         print("ERROR IN /products PUT:", e)
         database.session.rollback()
         return {"error": str(e)}, 500   
+    
+@app.route("/products/<int:prod_id>", methods=["DELETE"])
+def delete_product(prod_id):
+    try:
+        data = request.json
+        seller_id = data.get("sellerId")
+
+        product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first()
+        
+        if not product:
+            return jsonify({"error": "Product not found!"}), 404
+
+        try:
+            file_path = os.path.join(app.config["UPLOAD_FOLDER"], product.image_url)
+            if os.path.exists(file_path):
+                os.remove(file_path)
+                print(f"Deleted image file: {file_path}")
+        except Exception as file_error:
+            print(f"Warning: Could not delete image file: {file_error}")
+
+        # delete the product from database
+        database.session.delete(product)
+        database.session.commit()
+
+        return jsonify({"message": "Product deleted successfully"}), 200
+    
+    except Exception as e:
+        print("ERROR IN /products DELETE:", e)
+        database.session.rollback()
+        return {"error": str(e)}, 500
 
 # temporary replace this with something else
 @app.route("/", methods=['POST', 'GET'])
