@@ -33,7 +33,7 @@ class User(database.Model):
 class Product(database.Model):
     __tablename__ = 'product'
     
-    product_id = Column(String(50), primary_key=True)
+    product_id = Column(Integer, primary_key=True, autoincrement=True)
     product_name = Column(String(100), nullable=False)
     price = Column(DECIMAL(10, 2), nullable=False)
     stock = Column(Integer, nullable=False, default=0)
