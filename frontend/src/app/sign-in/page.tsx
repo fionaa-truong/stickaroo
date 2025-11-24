@@ -46,12 +46,12 @@ export default function SignIn() {
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-2">
       {/* Left side */}
       <div className="animate-gradient flex flex-col items-center justify-center bg-gradient-to-br from-taffy to-baby-pink p-12 text-white">
-        {/* <Image
+        <Image
           src="/overlay.svg"
           alt="overlay"
           fill
           className="absolute z-0 mt-24 object-cover opacity-50"
-        /> */}
+        />
         <h1 className="mb-4 text-center text-5xl font-extrabold drop-shadow-md">
           Welcome Back!
         </h1>
@@ -94,6 +94,7 @@ export default function SignIn() {
           </div>
 
           {/* Allow users to switch over to signup page to create a new account */}
+
           <Link
             href="/sign-up"
             className="mt-5 block text-center text-rose transition hover:text-taffy"
