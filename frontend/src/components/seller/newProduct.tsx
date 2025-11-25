@@ -16,7 +16,7 @@ export default function NewProduct() {
 
   // TEMP SELLER ID
   // TODO: dynamically obtain
-  const sellerId = 3;
+  const sellerId = 4;
 
   // handles mouse clicks outside of the pop out by closing the pop up
   useEffect(() => {

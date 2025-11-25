@@ -6,7 +6,7 @@ export default function EditProducts() {
 
   // TEMP SELLER ID
   // TODO: dynamically obtain
-  const sellerId = 3;
+  const sellerId = 4;
 
   useEffect(() => {
     fetchProducts();
