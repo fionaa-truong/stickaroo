@@ -1,45 +1,29 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 // TODO: LINK WITH CART ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
 export default function ViewCart() {
-  const columns = ["cart_ID", "customer", "total_items"];
+  const columns = ["cart_id", "customer", "total_items"];
 
-  // temp hard coded users
-  const carts = [
-    {
-      cart_ID: 1,
-      customer_id: 101,
-      customer_name: "Alice Johnson",
-      total_items: 3,
-    },
-    {
-      cart_ID: 2,
-      customer_id: 102,
-      customer_name: "Bob Smith",
-      total_items: 5,
-    },
-    {
-      cart_ID: 3,
-      customer_id: 103,
-      customer_name: "Carol Davis",
-      total_items: 2,
-    },
-    {
-      cart_ID: 4,
-      customer_id: 101,
-      customer_name: "Alice Johnson",
-      total_items: 1,
-    },
-    {
-      cart_ID: 5,
-      customer_id: 104,
-      customer_name: "David Wilson",
-      total_items: 7,
-    },
-  ];
+  // users = list of each user data entry
+  const [carts, setCarts] = useState([]);
+
+  // fetch data from backend user endpoint
+  useEffect(() => {
+    async function fetchCarts() {
+      try {
+        const res = await fetch("http://localhost:5001/carts");
+        const data = await res.json();
+        setCarts(data.carts);
+      } catch (err) {
+        console.error("Error fetching carts:", err);
+      }
+    }
+
+    fetchCarts();
+  }, []);
 
   // set default states for customer, status, date, and sorting mechanism
   const [selectedCart, setSelectedCart] = useState("allCarts");
