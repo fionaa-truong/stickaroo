@@ -41,6 +41,7 @@ class User(database.Model):
             "last_name": self.last_name,
             "email": self.email,
             "password": self.password,
+            "address": self.address,
             "phone_number": self.phone_number,
         }
 
