@@ -1,23 +1,37 @@
 # models.py
 from db import database
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DECIMAL
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, DECIMAL, Date, func, DateTime, Boolean, Enum
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import relationship
+import enum
 
-Base = declarative_base()
+class UserType(enum.Enum):
+    CUSTOMER = 'customer'
+    SELLER = 'seller'
+    ADMIN = 'admin'
+
+class PaymentType(enum.Enum):
+    CREDIT_CARD = 'credit card'
+    PAY_PAL = 'pay pal'
 
 class User(database.Model):
     __tablename__ = 'user'
     
     user_id = Column(Integer, primary_key=True, autoincrement=True)
-    user_type = Column(String(50))
+    user_type = Column(Enum(UserType), nullable=False)
     first_name = Column(String(30), nullable=False)
     last_name = Column(String(30), nullable=False)
-    email = Column(String(100))
-    password = Column(String(255))
+    email = Column(String(100), nullable=False)
     phone_number = Column(String(20))
+    password = Column(String(100), nullable=False)
     
-    products = relationship("Product", back_populates="seller")
+    # define relationships
+    # user (seller) sells product -> 1:N
+    products = relationship("Product", back_populates="seller", cascade="all, delete-orphan")
+    # user (customer) places order -> 1:N
+    orders = relationship("Order", back_populates="customer", cascade="all, delete-orphan")
+    # use (customer) creates cart -> 1:1
+    cart = relationship("Cart", back_populates="customer", uselist=False, cascade="all, delete-orphan")
 
     def to_dict(self):
         return {
@@ -38,6 +52,81 @@ class Product(database.Model):
     price = Column(DECIMAL(10, 2), nullable=False)
     stock = Column(Integer, nullable=False, default=0)
     image_url = Column(String(255))
-    seller_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    seller_id = Column(Integer, ForeignKey('user.user_id'), nullable=False) # indicates total participation
     
+    # relationships
+    # user (seller) sells product -> 1:N
     seller = relationship("User", back_populates="products")
+    # product appears in cart items -> 1:N
+    cart_items = relationship("CartItem", back_populates="product", cascade="all, delete-orphan")
+    # product is part of order items -> 1:N
+    order_items = relationship("OrderItem", back_populates="product", cascade="all, delete-orphan")
+
+class Cart(database.Model):
+    __tablename__ = 'cart'
+    
+    cart_id = Column(Integer, primary_key=True, autoincrement=True)
+    customer_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    
+    # relationships
+    # user (customer) creates cart -> 1:1
+    customer = relationship("User", back_populates="cart")
+    #cart contains cart item(s) -> 1:N
+    cart_items = relationship("CartItem", back_populates="cart")
+
+class CartItem(database.Model):
+    __tablename__ = 'cart_item'
+    
+    cart_id = Column(Integer, ForeignKey('cart.cart_id'), primary_key=True)
+    product_id = Column(Integer, ForeignKey('product.product_id'), primary_key=True)
+    price_per_item = Column(DECIMAL(6, 2), nullable=False)
+    quantity = Column(Integer, nullable=False, default=1)
+    
+    # relationships
+    # cart contains cart item(s) -> 1:N
+    cart = relationship("Cart", back_populates="cart_items")
+    # product appears in cart items -> 1:N
+    product = relationship("Product", back_populates="cart_items")
+
+class CustomerOrder(database.Model):
+    __tablename__ = 'customer_order'
+    
+    order_no = Column(Integer, primary_key=True, autoincrement=True)
+    order_date = Column(Date, default=func.current_date())
+    total_amount = Column(DECIMAL(10, 2), nullable=False)
+    status = Column(String(50), default='ordered')
+    customer_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    
+    # relationships
+    # user (customer) places order -> 1:N
+    customer = relationship("User", back_populates="orders")
+    # order requires order item(s) 1:N
+    order_items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
+    # order is contingent on payment 1:1
+    payment = relationship("Payment", back_populates="order", uselist=False, cascade="all, delete-orphan")
+
+class OrderItem(database.Model):
+    __tablename__ = 'order_item'
+    
+    order_no = Column(Integer, ForeignKey('customer_order.order_no'), primary_key=True)
+    product_id = Column(Integer, ForeignKey('product.product_id'), primary_key=True)
+    item_price = Column(DECIMAL(10, 2), nullable=False)
+    quantity = Column(Integer, nullable=False, default=1)
+    
+    # relationships
+    # order requires order item(s) -> 1:N
+    order = relationship("CustomerOrder", back_populates="order_items")
+    # product is part of order items -> 1:N
+    product = relationship("Product", back_populates="order_items")
+
+class Payment(database.Model):
+    __tablename__ = 'payment'
+    
+    payment_id = Column(Integer, primary_key=True)
+    order_no = Column(Integer, ForeignKey('customer_order.order_no'), primary_key=True)
+    payment_date = Column(Date, default=func.current_date())
+    payment_type = Column(Enum(PaymentType))
+    
+    # relationship
+    # order is contingent on payment 1:1
+    order = relationship("CustomerOrder", back_populates="payment")
