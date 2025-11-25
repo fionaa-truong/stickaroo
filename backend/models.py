@@ -6,9 +6,9 @@ from sqlalchemy.orm import relationship
 import enum
 
 class UserType(enum.Enum):
-    CUSTOMER = 'customer'
-    SELLER = 'seller'
-    ADMIN = 'admin'
+    CUSTOMER = 'CUSTOMER'
+    SELLER = 'SELLER'
+    ADMIN = 'ADMIN'
 
 class PaymentType(enum.Enum):
     CARD = 'card'
@@ -17,12 +17,13 @@ class User(database.Model):
     __tablename__ = 'user'
     
     user_id = Column(Integer, primary_key=True, autoincrement=True)
-    user_type = Column(Enum(UserType), nullable=False)
+    user_type = Column(Enum(UserType, values_callable=lambda x: [e.value for e in x]), nullable=False)
     first_name = Column(String(30), nullable=False)
     last_name = Column(String(30), nullable=False)
     email = Column(String(100), nullable=False)
     phone_number = Column(String(20), nullable=False)
-    password = Column(String(100), nullable=False)
+    address = Column(String(255), nullable=False)
+    password = Column(String(255), nullable=False)
     
     # define relationships
     # user (seller) sells product -> 1:N
@@ -121,8 +122,8 @@ class OrderItem(database.Model):
 class Payment(database.Model):
     __tablename__ = 'payment'
     
-    payment_id = Column(Integer, primary_key=True)
-    order_no = Column(Integer, ForeignKey('customer_order.order_no'), primary_key=True)
+    payment_id = Column(Integer, primary_key=True, autoincrement=True)
+    order_no = Column(Integer, ForeignKey('customer_order.order_no'))
     payment_date = Column(Date, default=func.current_date())
     payment_type = Column(Enum(PaymentType))
     
