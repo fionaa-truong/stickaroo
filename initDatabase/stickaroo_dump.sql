@@ -3,7 +3,7 @@
 --
 -- Host: 127.0.0.1    Database: stickaroo
 -- ------------------------------------------------------
--- Server version	11.8.3-MariaDB-ubu2404
+-- Server version	11.8.4-MariaDB-ubu2404
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -24,12 +24,13 @@ DROP TABLE IF EXISTS `cart`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cart` (
-  `cart_id` int(11) NOT NULL,
-  `customer_id` int(11) DEFAULT NULL,
+  `cart_id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
   PRIMARY KEY (`cart_id`),
   KEY `customer_id` (`customer_id`),
-  CONSTRAINT `cart_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+  CONSTRAINT `cart_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`),
+  CONSTRAINT `fk_cart_customer` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -39,6 +40,10 @@ CREATE TABLE `cart` (
 LOCK TABLES `cart` WRITE;
 /*!40000 ALTER TABLE `cart` DISABLE KEYS */;
 set autocommit=0;
+INSERT INTO `cart` VALUES
+(4,3),
+(5,5),
+(6,6);
 /*!40000 ALTER TABLE `cart` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -52,13 +57,13 @@ DROP TABLE IF EXISTS `cart_item`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cart_item` (
   `cart_id` int(11) NOT NULL,
-  `product_id` varchar(50) NOT NULL,
+  `product_id` int(11) NOT NULL,
   `price_per_item` decimal(6,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`cart_id`,`product_id`),
   KEY `product_id` (`product_id`),
-  CONSTRAINT `cart_item_ibfk_1` FOREIGN KEY (`cart_id`) REFERENCES `cart` (`cart_id`),
-  CONSTRAINT `cart_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`)
+  CONSTRAINT `fk_cartitem_cart` FOREIGN KEY (`cart_id`) REFERENCES `cart` (`cart_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_cartitem_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -85,11 +90,12 @@ CREATE TABLE `customer_order` (
   `order_date` date DEFAULT curdate(),
   `total_amount` decimal(10,2) NOT NULL,
   `status` varchar(50) DEFAULT 'ordered',
-  `customer_id` int(11) DEFAULT NULL,
+  `customer_id` int(11) NOT NULL,
   PRIMARY KEY (`order_no`),
   KEY `customer_id` (`customer_id`),
-  CONSTRAINT `customer_order_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+  CONSTRAINT `customer_order_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`),
+  CONSTRAINT `fk_order_customer` FOREIGN KEY (`customer_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -99,6 +105,10 @@ CREATE TABLE `customer_order` (
 LOCK TABLES `customer_order` WRITE;
 /*!40000 ALTER TABLE `customer_order` DISABLE KEYS */;
 set autocommit=0;
+INSERT INTO `customer_order` VALUES
+(1,'2025-11-25',205.99,'delivered',3),
+(2,'2025-11-25',72.96,'processing',5),
+(3,'2025-11-25',234.74,'ordered',6);
 /*!40000 ALTER TABLE `customer_order` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -112,13 +122,14 @@ DROP TABLE IF EXISTS `order_item`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `order_item` (
   `order_no` int(11) NOT NULL,
-  `product_id` varchar(50) NOT NULL,
+  `product_id` int(11) NOT NULL,
   `item_price` decimal(10,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`order_no`,`product_id`),
   KEY `product_id` (`product_id`),
-  CONSTRAINT `order_item_ibfk_1` FOREIGN KEY (`order_no`) REFERENCES `customer_order` (`order_no`),
-  CONSTRAINT `order_item_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`)
+  CONSTRAINT `fk_oi_order` FOREIGN KEY (`order_no`) REFERENCES `customer_order` (`order_no`) ON DELETE CASCADE,
+  CONSTRAINT `fk_oi_product` FOREIGN KEY (`product_id`) REFERENCES `product` (`product_id`) ON DELETE CASCADE,
+  CONSTRAINT `order_item_ibfk_1` FOREIGN KEY (`order_no`) REFERENCES `customer_order` (`order_no`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -144,11 +155,12 @@ CREATE TABLE `payment` (
   `payment_id` int(11) NOT NULL AUTO_INCREMENT,
   `order_no` int(11) NOT NULL,
   `payment_date` date DEFAULT curdate(),
-  `payment_type` enum('credit card','pay pal') DEFAULT NULL,
+  `payment_type` enum('card') DEFAULT NULL,
   PRIMARY KEY (`payment_id`,`order_no`),
   KEY `order_no` (`order_no`),
+  CONSTRAINT `fk_payment_order` FOREIGN KEY (`order_no`) REFERENCES `customer_order` (`order_no`) ON DELETE CASCADE,
   CONSTRAINT `payment_ibfk_1` FOREIGN KEY (`order_no`) REFERENCES `customer_order` (`order_no`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -170,7 +182,7 @@ DROP TABLE IF EXISTS `product`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `product` (
-  `product_id` varchar(50) NOT NULL,
+  `product_id` int(11) NOT NULL AUTO_INCREMENT,
   `product_name` varchar(100) NOT NULL,
   `price` decimal(10,2) NOT NULL,
   `stock` int(11) NOT NULL DEFAULT 0,
@@ -178,6 +190,7 @@ CREATE TABLE `product` (
   `seller_id` int(11) NOT NULL,
   PRIMARY KEY (`product_id`),
   KEY `seller_id` (`seller_id`),
+  CONSTRAINT `fk_product_seller` FOREIGN KEY (`seller_id`) REFERENCES `user` (`user_id`) ON DELETE CASCADE,
   CONSTRAINT `product_ibfk_1` FOREIGN KEY (`seller_id`) REFERENCES `user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -202,14 +215,14 @@ DROP TABLE IF EXISTS `user`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `user` (
   `user_id` int(11) NOT NULL AUTO_INCREMENT,
-  `user_type` varchar(50) DEFAULT NULL,
-  `email` varchar(100) DEFAULT NULL,
-  `phone_number` varchar(20) DEFAULT NULL,
-  `password` varchar(255) DEFAULT NULL,
+  `user_type` enum('customer','seller','admin') NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `phone_number` varchar(20) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `first_name` varchar(30) NOT NULL,
   `last_name` varchar(30) NOT NULL,
   PRIMARY KEY (`user_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -220,8 +233,14 @@ LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `user` VALUES
-(1,'seller','john@example.com','123-456-7890','123','',''),
-(2,'customer','olivia@example.com','987-654-3210','456','','');
+(3,'customer','alice@example.com','111-111-1111','pass','Alice','Customer'),
+(4,'seller','bob@example.com','222-222-2222','pass','Bob','Seller'),
+(5,'admin','admin@example.com','333-333-3333','pass','Admin','User'),
+(6,'customer','charlie@example.com','444-444-4444','securepass123','Charlie','Brown'),
+(7,'customer','diana@example.com','555-555-5555','mypassword456','Diana','Prince'),
+(8,'seller','eve@example.com','666-666-6666','sellerpass789','Eve','Electronics'),
+(9,'seller','frank@example.com','777-777-7777','frankpass321','Frank','Furniture'),
+(10,'admin','superadmin@example.com','888-888-8888','adminsecure99','Super','Admin');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -261,4 +280,4 @@ commit;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-10-29 13:39:16
+-- Dump completed on 2025-11-24 20:28:55
