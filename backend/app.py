@@ -69,6 +69,7 @@ def users():
                 "email": user.email,
                 "password": user.password,
                 "phone_number": user.phone_number,
+                "address":user.address,
             }
 
             # append each user object into list
@@ -93,10 +94,11 @@ def add_user():
         email = data.get("email")
         password = data.get("password")
         phone_number = data.get("phone_number")
+        address = data.get("address")
 
         # unable to proceed if missing required fields
-        if not user_type_str or not first_name or not last_name or not email or not password:
-            return {"error": "Missing name, email, password!"}, 400
+        if not user_type_str or not first_name or not last_name or not email or not password or not address:
+            return {"error": "Missing name, email, password, or address!"}, 400
         
         mapping = {
             "customer": UserType.CUSTOMER,
@@ -115,7 +117,8 @@ def add_user():
             last_name=last_name,
             email=email,
             password=password,
-            phone_number=phone_number
+            phone_number=phone_number,
+            address=address
         )
 
         # add user into user table in database
@@ -165,6 +168,9 @@ def update_user():
 
     if "phone_number" in data:
         user.phone_number = data["phone_number"]
+
+    if "address" in data:
+        user.address = data["address"]
 
     try:
         database.session.commit()
