@@ -11,8 +11,7 @@ class UserType(enum.Enum):
     ADMIN = 'admin'
 
 class PaymentType(enum.Enum):
-    CREDIT_CARD = 'credit card'
-    PAY_PAL = 'pay pal'
+    CARD = 'card'
 
 class User(database.Model):
     __tablename__ = 'user'
