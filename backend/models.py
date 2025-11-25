@@ -28,14 +28,14 @@ class User(database.Model):
     # user (seller) sells product -> 1:N
     products = relationship("Product", back_populates="seller", cascade="all, delete-orphan")
     # user (customer) places order -> 1:N
-    orders = relationship("Order", back_populates="customer", cascade="all, delete-orphan")
+    orders = relationship("CustomerOrder", back_populates="customer", cascade="all, delete-orphan")
     # use (customer) creates cart -> 1:1
     cart = relationship("Cart", back_populates="customer", uselist=False, cascade="all, delete-orphan")
 
     def to_dict(self):
         return {
             "id": self.user_id,
-            "user_type": self.user_type,
+            "user_type": self.user_type.value,
             "first_name": self.first_name,
             "last_name": self.last_name,
             "email": self.email,

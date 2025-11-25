@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.utils import secure_filename
 import os
 from db import database
-from models import User, Product
+from models import User, Product, UserType
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
@@ -63,7 +63,7 @@ def users():
             # create a dictionary with user info for each row
             user_dict = {
                 "user_id": user.user_id,
-                "user_type": user.user_type,
+                "user_type": user.user_type.value,
                 "first_name": user.first_name,
                 "last_name": user.last_name,
                 "email": user.email,
@@ -87,9 +87,7 @@ def add_user():
 
         # request json contents from the frontend
         data = request.get_json()
-        user_type = data.get("user_type")
-        first_name = data.get("first_name")
-        last_name = data.get("last_name")
+        user_type_str = data.get("user_type")
         first_name = data.get("first_name")
         last_name = data.get("last_name")
         email = data.get("email")
@@ -97,8 +95,18 @@ def add_user():
         phone_number = data.get("phone_number")
 
         # unable to proceed if missing required fields
-        if not first_name or not last_name or not email or not password:
+        if not user_type_str or not first_name or not last_name or not email or not password:
             return {"error": "Missing name, email, password!"}, 400
+        
+        mapping = {
+            "customer": UserType.CUSTOMER,
+            "seller": UserType.SELLER,
+            "admin": UserType.ADMIN
+        }
+
+        user_type = mapping.get(user_type_str)
+        if not user_type:
+            return {"error": "Invalid user_type"}, 400
 
         # create a new instance/row
         new_user = User(
@@ -148,6 +156,8 @@ def update_user():
         user.last_name = data["last_name"]
 
     if "email" in data:
+        if User.query.filter(User.email == data["email"], User.user_id != user_id).first():
+            return {"error": "Email already in use"}, 400
         user.email = data["email"]
 
     if "password" in data:
@@ -194,7 +204,7 @@ def login():
         # keep track of user instance throughout the webapp once logged in
         user_data = {
             "user_id": user.user_id,
-            "user_type": user.user_type,
+            "user_type": user.user_type.value,
             "first_name": user.first_name,
             "last_name": user.last_name,
             "email": user.email,
@@ -317,7 +327,7 @@ def create_product():
         if not seller:
             return {"error": "Seller not found"}, 404
         
-        if seller.user_type != "seller":
+        if seller.user_type != UserType.SELLER:
             return {"error": "User is not a seller"}, 400
 
         # create product and add it to the table using ORM instead of raw SQL queries
