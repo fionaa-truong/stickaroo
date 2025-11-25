@@ -32,6 +32,7 @@ export default function Signup() {
           last_name: userLname,
           email: userEmail,
           password: userPass,
+          address: userAddress,
           phone_number: userPhone,
           user_type: typeUser,
         }),
