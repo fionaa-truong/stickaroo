@@ -21,7 +21,7 @@ class User(database.Model):
     first_name = Column(String(30), nullable=False)
     last_name = Column(String(30), nullable=False)
     email = Column(String(100), nullable=False)
-    phone_number = Column(String(20))
+    phone_number = Column(String(20), nullable=False)
     password = Column(String(100), nullable=False)
     
     # define relationships
