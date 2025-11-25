@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.utils import secure_filename
 import os
 from db import database
-from models import CustomerOrder, OrderItem, User, Product, UserType
+from models import User, Product, UserType, Cart, CartItem, CustomerOrder, OrderItem
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
@@ -125,6 +125,12 @@ def add_user():
         database.session.add(new_user)
         database.session.commit()
 
+        # create a new cart for the user(if they are a customer)
+        if user_type == UserType.CUSTOMER:
+            new_cart = Cart(customer_id=new_user.user_id)
+            database.session.add(new_cart)
+            database.session.commit()
+
         return {"message": "User added successfully!"}, 201
     
     except Exception as e:
@@ -216,6 +222,7 @@ def login():
             "email": user.email,
             "password": user.password,
             "phone_number": user.phone_number,
+            "address": user.address
 
         }
 
@@ -437,6 +444,36 @@ def delete_product(prod_id):
         print("ERROR IN /products DELETE:", e)
         database.session.rollback()
         return {"error": str(e)}, 500
+    
+
+# get/view carts from cart table (admin)
+@app.route("/carts")
+def get_cart():
+    try:
+        # get all carts from table
+        all_carts = Cart.query.all()
+
+        # list that will store cart objects and will be returned to display
+        cart_list = []
+
+        # iterate over every row in cart table
+        for cart in all_carts:
+            # create a dictionary with cart info for each row
+            cart_dict = {
+                "cart_id": cart.cart_id,
+                "customer_id": cart.customer_id
+            }
+
+            # append each cart object into list
+            cart_list.append(cart_dict)
+        
+        return {"carts": cart_list}
+    
+    except Exception as e:
+        print("ERROR IN /carts:", e)
+        return {"error": str(e)}, 500
+    
+
     
 # retrieve a specific sellers orders
 @app.route("/orders/seller/<int:seller_id>", methods=["GET"])
