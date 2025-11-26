@@ -229,9 +229,9 @@ def login():
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
-        # equivalent to JOIN in raw SQL
+        # equivalent to joining product and seller tables in raw SQL
         products = Product.query.options(joinedload(Product.seller)).all()
-        products_list = []
+        products_list = [] # initialize empty list to store product information
 
         # iterate through each file in the database and store it in local variables
         for product in products:
@@ -255,17 +255,18 @@ def get_products():
     except Exception as e:
         print("ERROR IN /products")
         return {"error": str(e)}, 500
-
-# retrieve all products of a specified seller
+    
+# sellers can only view and edit products that they created/sell
 @app.route("/products/seller/<int:seller_id>", methods=["GET"])
 def get_seller_products(seller_id):
     # TODO: TEST AND COMMENT
     try:
+        # equivalent to joining product and seller tables in raw SQL
         products = Product.query.options(joinedload(Product.seller)).filter(
             Product.seller_id == seller_id
         ).all()
 
-        products_list = []
+        products_list = [] # initialize empty list to store product details
 
         for product in products:
             products_dict = {

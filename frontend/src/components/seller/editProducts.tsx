@@ -14,7 +14,9 @@ export default function EditProducts() {
 
   const fetchProducts = async () => {
     try {
-      const res = await fetch("http://localhost:5001/products");
+      const res = await fetch(
+        `http://localhost:5001/products/seller/${sellerId}`
+      );
       if (!res.ok) {
         throw new Error("Failed to fetch products");
       }
