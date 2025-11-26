@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 // page for sign ups, creating new users
 export default function Signup() {
   const router = useRouter();
+
+  // use our global contexts to log in users and keep track of data
   const { login } = useAuth();
 
   // Customer, Seller, Admin
@@ -45,6 +47,7 @@ export default function Signup() {
 
       // check if successful, then take user to account page
       if (res.ok) {
+        // stores user data into local Storage
         login(data.user);
         router.push("/account");
         // otherwise failure, and send an error message

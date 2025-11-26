@@ -14,6 +14,7 @@ export default function SignIn() {
 
   const router = useRouter();
 
+  // use our contexts to handle logins and keep track of user across all pages
   const { user, login, logout } = useAuth();
 
   // handles when user attempts to login
@@ -26,6 +27,7 @@ export default function SignIn() {
         body: JSON.stringify({ email: userEmail, password: userPass }),
       });
 
+      // get data from backend
       const data = await res.json();
 
       // error checking
@@ -34,6 +36,7 @@ export default function SignIn() {
         return;
       }
 
+      // store user data into local Storage
       login(data.user);
 
       // store user info
