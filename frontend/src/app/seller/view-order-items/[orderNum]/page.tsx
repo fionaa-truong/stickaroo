@@ -5,11 +5,14 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import DataTable from "../../../../components/dataTable";
 
 export default function ViewOrderItems() {
+  // initialize variables
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
+
   const orderNum = params.orderNum;
   const sellerId = searchParams.get("sellerId");
+
   const columns = ["product_ID", "product_name", "item_price", "qty"];
 
   const [orderItems, setOrderItems] = useState([]);
@@ -20,6 +23,7 @@ export default function ViewOrderItems() {
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
   const [selectedSort, setSelectedSort] = useState("ascProdID");
 
+  // retrieve corresponding backend order items url to the current seller
   useEffect(() => {
     const fetchOrderItems = async () => {
       try {
@@ -29,8 +33,10 @@ export default function ViewOrderItems() {
         const url = `http://localhost:5001/orders/${orderNum}/seller/${sellerId}/items`;
         console.log("Fetching order items from:", url);
 
+        // wait for the retrieval of the backend url
         const res = await fetch(url);
 
+        // debug prints for when fetch fails
         if (!res.ok) {
           const errorData = await res.json();
           throw new Error(errorData.error || "Failed to fetch order items");
@@ -38,7 +44,7 @@ export default function ViewOrderItems() {
 
         const data = await res.json();
         console.log("Order items data received:", data);
-        setOrderItems(data.order_items);
+        setOrderItems(data.order_items); // saves retrieve data from backend in the variable
       } catch (err) {
         setError(err.message || "Failed to load order items");
         console.error("Error fetching order items:", err);
@@ -47,6 +53,7 @@ export default function ViewOrderItems() {
       }
     };
 
+    // only retrieves order items if the order number and seller id are valid (the order exists under the seller)
     if (orderNum && sellerId) {
       fetchOrderItems();
     } else {
@@ -87,11 +94,13 @@ export default function ViewOrderItems() {
     return filtered;
   }, [orderItems, selectedProductID, selectedSort]);
 
+  // used to display product ids in the table
   const productIDs = useMemo(() => {
     const ids = orderItems.map((item) => item.product_ID);
     return [...new Set(ids)]; // remove duplicates
   }, [orderItems]);
 
+  // loading screen when fetching from backend
   if (loading) {
     return (
       <div className="my-8 flex flex-col gap-10">
@@ -103,6 +112,7 @@ export default function ViewOrderItems() {
     );
   }
 
+  // error screen to enable users to view errors in the UI
   if (error) {
     return (
       <div className="my-8 flex flex-col gap-10">
@@ -128,6 +138,7 @@ export default function ViewOrderItems() {
         Order #{orderNum} Items
       </h1>
       <div className="flex justify-center">
+        {/* Return to the parent order screen with all of the sellers orders */}
         <button
           onClick={() => router.back()}
           className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"

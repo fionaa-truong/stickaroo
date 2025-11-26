@@ -4,9 +4,6 @@ import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 import { useRouter } from "next/navigation";
 
-// TODO: LINK WITH ORDER ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
-// TODO: filter to just the seller's user
-
 export default function ViewOrders() {
   // TEMP SELLER ID
   // TODO: dynamically obtain
@@ -32,19 +29,24 @@ export default function ViewOrders() {
   const [selectedDate, setSelectedDate] = useState("allDates");
   const [selectedSort, setSelectedSort] = useState("ascID");
 
+  // retrieves orders from the backend
   useEffect(() => {
     const fetchOrders = async () => {
       try {
         setLoading(true);
         setError("");
 
+        // retrieve corresponding backend order url to the current seller
         const url = `http://localhost:5001/orders/seller/${sellerId}`;
         console.log("Fetching from URL:", url);
 
+        // wait for the retrieval of the backend url
         const res = await fetch(url);
 
+        // debug prints for when fetch fails
         if (!res.ok) {
           let errMessage = `HTTP error! status: ${res.status}`;
+
           try {
             const errData = await res.json();
             errMessage = errData.error || errMessage;
@@ -52,12 +54,14 @@ export default function ViewOrders() {
           } catch (parseErr) {
             console.log("Could not parse error response:", parseErr);
           }
+
           throw new Error(errMessage);
         }
 
         const data = await res.json();
         console.log("Success! Data received:", data);
 
+        // saves retrieve data from backend in the variable
         setOrders(data.orders || []);
       } catch (err) {
         setError("Failed to load orders!");
@@ -70,6 +74,7 @@ export default function ViewOrders() {
     fetchOrders();
   }, [sellerId]);
 
+  // redirects to the respective order item
   const handleViewOrderItems = (orderNum: number) => {
     router.push(`/seller/view-order-items/${orderNum}?sellerId=${sellerId}`);
   };
@@ -133,6 +138,7 @@ export default function ViewOrders() {
     return filtered;
   }, [orders, selectedCustomer, selectedStatus, selectedDate, selectedSort]);
 
+  // used when displaying customer information
   const customers = useMemo(() => {
     const customerList = orders.map((order) => ({
       id: order.customer_id,
@@ -141,6 +147,7 @@ export default function ViewOrders() {
     return [...new Map(customerList.map((c) => [c.id, c])).values()];
   }, [orders]);
 
+  // loading screen when fetching from backend
   if (loading) {
     return (
       <div className="my-8 flex flex-col gap-10">
@@ -154,6 +161,7 @@ export default function ViewOrders() {
     );
   }
 
+  // error screen to enable users to view errors in the UI
   if (error) {
     return (
       <div className="my-8 flex flex-col gap-10">
@@ -170,6 +178,7 @@ export default function ViewOrders() {
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
         View Orders
       </h1>
+      {/* Only display orders for the current seller */}
       <div className="text-center text-2xl text-taffy">
         Showing orders for Seller ID: {sellerId}
       </div>
@@ -255,6 +264,7 @@ export default function ViewOrders() {
             ...order,
             customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
             total: `$${order.total.toFixed(2)}`,
+            // redirect to the corresponding order items
             details: (
               <button
                 onClick={() => handleViewOrderItems(order.order_num)}
