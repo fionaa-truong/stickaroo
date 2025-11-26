@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.utils import secure_filename
 import os
 from db import database
-from models import User, Product, UserType, Cart, CartItem
+from models import User, Product, UserType, Cart, CartItem, CustomerOrder, OrderItem, Payment, PaymentType
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
@@ -471,6 +471,70 @@ def get_cart():
         print("ERROR IN /carts:", e)
         return {"error": str(e)}, 500
     
+
+
+@app.route("/checkout/<int:user_id>", methods=["POST"])
+def checkout(user_id):
+    try:
+
+        # need to get user data
+        data = request.json
+
+        cart = (
+            database.session.query(Cart).filter(Cart.customer_id == user_id).first()
+        )
+
+        if not cart or not cart.cart_items:
+            return {"error": "Cart is empty"}, 400
+        
+        # calc total, fix later
+        total = 0
+
+
+        # create order
+        order = CustomerOrder(
+            total_amount = total,
+            customer_id=user_id,
+            status="ordered"
+        )
+
+        database.session.add(order)
+        database.session.commit()
+
+        for item in cart.cart_items:
+            order_item = OrderItem(
+                order_no=order.order_no,
+                product_id=item.product_id,
+                item_price=item.price_per_item,
+                quantity=item.quantity
+
+
+            )
+
+            database.session.add(order_item)
+
+            item.product.stock -= item.quantity
+        
+        payment = Payment(
+            order_no=order.order_no,
+            payment_type=PaymentType.CARD
+            
+        )
+
+        database.session.add(payment)
+
+        for item in cart.cart_items:
+            database.session.delete(item)
+
+        database.session.commit()
+
+        return {"message": "Checkout complete", "order_no": order.order_no}, 200
+    
+    except Exception as e:
+        print("ERROR in CHECKOUT:", e)
+        database.session.rollback()
+        return {"error": str(e)}, 500
+
 
 
 # temporary replace this with something else

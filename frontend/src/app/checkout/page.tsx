@@ -10,58 +10,25 @@ export default function Checkout() {
 
   // TEMP HARD CODED CART ITEMS
   useEffect(() => {
-    setCartItems([
-      {
-        product_ID: 101,
-        seller_id: 1,
-        seller: "TechStore",
-        item_price: 999.99,
-        qty: 1,
-        product_name: "sticker 1",
-      },
-      {
-        product_ID: 102,
-        seller_id: 1,
-        seller: "TechStore",
-        item_price: 29.99,
-        qty: 2,
-        product_name: "sticker 2",
-      },
-      {
-        product_ID: 201,
-        seller_id: 2,
-        seller: "MobileHub",
-        item_price: 699.99,
-        qty: 1,
-        product_name: "sticker 3",
-      },
-      {
-        product_ID: 301,
-        seller_id: 3,
-        seller: "AudioWorld",
-        item_price: 149.99,
-        qty: 3,
-        product_name: "sticker 4",
-      },
-      {
-        product_ID: 401,
-        seller_id: 1,
-        seller: "TechStore",
-        item_price: 449.99,
-        qty: 2,
-        product_name: "sticker 5",
-      },
-    ]);
+    async function fetchCart() {
+      try {
+        const res = await fetch("http://localhost:5000/api/checkout");
+        const data = await res.json();
+        setCartItems(data.items);
+      } catch (err) {
+        console.error("Error fetching cart:", err);
+      }
+    }
   }, []);
 
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    first_name: "",
+    last_name: "",
     email: "",
     address: "",
     phone: "",
-    cardName: "",
-    cardNumber: "",
+    card_name: "",
+    card_number: "",
     expDate: "",
     cvv: "",
   });
@@ -117,9 +84,9 @@ export default function Checkout() {
               <input
                 className="text-md w-full rounded-lg border-2 border-taffy bg-baby-pink px-3 py-2"
                 type="text"
-                name="firstName"
+                name="first_name"
                 onChange={handleChange}
-                value={formData.firstName}
+                value={formData.first_name}
               />
             </div>
 
@@ -129,9 +96,9 @@ export default function Checkout() {
               <input
                 className="text-md w-full rounded-lg border-2 border-taffy bg-baby-pink px-3 py-2"
                 type="text"
-                name="lastName"
+                name="last_name"
                 onChange={handleChange}
-                value={formData.lastName}
+                value={formData.last_name}
               />
             </div>
 
@@ -184,9 +151,9 @@ export default function Checkout() {
               <input
                 className="text-md w-full rounded-lg border-2 border-taffy bg-baby-pink px-3 py-2"
                 type="text"
-                name="cardName"
+                name="card_name"
                 onChange={handleChange}
-                value={formData.cardName}
+                value={formData.card_name}
               />
             </div>
 
@@ -196,9 +163,9 @@ export default function Checkout() {
               <input
                 className="text-md w-full rounded-lg border-2 border-taffy bg-baby-pink px-3 py-2"
                 type="text"
-                name="cardNumber"
+                name="card_number"
                 onChange={handleChange}
-                value={formData.cardNumber}
+                value={formData.card_number}
               />
             </div>
 
