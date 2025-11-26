@@ -129,7 +129,16 @@ def add_user():
             database.session.add(new_cart)
             database.session.commit()
 
-        return {"message": "User added successfully!"}, 201
+        return {"message": "User added successfully!",
+                "user": {
+                    "user_id": new_user.user_id,
+                    "first_name": new_user.first_name,
+                    "last_name": new_user.last_name,
+                    "email": new_user.email,
+                    "user_type": new_user.user_type.value,
+                    "phone_number": new_user.phone_number,
+                    "address": new_user.address
+                }}, 201
     
     except Exception as e:
         print("ERROR IN /users")

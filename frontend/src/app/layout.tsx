@@ -6,6 +6,9 @@ import CustomerNavbar from "../components/navbars/customerNavbar";
 import AdminNavbar from "../components/navbars/adminNavbar";
 import SellerNavbar from "../components/navbars/sellerNavbar";
 
+import { AuthProvider } from "../components/AuthContext";
+import NavbarWrapper from "../components/navbars/NavbarWrapper";
+
 // TODO: different navbars depending on the user type
 // if not logged in: default navbar
 // else if customer: customer navbar
@@ -31,11 +34,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable}`}>
       <body className="font-outfit antialiased">
-        {/* <DefaultNavbar /> */}
-        <CustomerNavbar />
-        {/* <AdminNavbar /> */}
-        {/* <SellerNavbar /> */}
-        {children}
+        <AuthProvider>
+          <NavbarWrapper />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useAuth } from "../../components/AuthContext";
 
 // page used for logins, validate existing user
 export default function SignIn() {
@@ -12,6 +13,9 @@ export default function SignIn() {
   const [userPass, setPass] = useState("");
 
   const router = useRouter();
+
+  // use our contexts to handle logins and keep track of user across all pages
+  const { user, login, logout } = useAuth();
 
   // handles when user attempts to login
   const handleLogin = async () => {
@@ -23,6 +27,7 @@ export default function SignIn() {
         body: JSON.stringify({ email: userEmail, password: userPass }),
       });
 
+      // get data from backend
       const data = await res.json();
 
       // error checking
@@ -31,8 +36,11 @@ export default function SignIn() {
         return;
       }
 
+      // store user data into local Storage
+      login(data.user);
+
       // store user info
-      localStorage.setItem("user", JSON.stringify(data.user));
+      //localStorage.setItem("user", JSON.stringify(data.user));
 
       // if successful, direct user to account page
       router.push("/account");
