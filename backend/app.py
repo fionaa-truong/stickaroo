@@ -131,6 +131,12 @@ def add_user():
             database.session.add(new_cart)
             database.session.commit()
 
+        # create a new cart for the user(if they are a customer)
+        if user_type == UserType.CUSTOMER:
+            new_cart = Cart(customer_id=new_user.user_id)
+            database.session.add(new_cart)
+            database.session.commit()
+
         return {"message": "User added successfully!"}, 201
     
     except Exception as e:
