@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useAuth } from "../AuthContext";
 
 export default function CustomerNavbar() {
+  const { logout } = useAuth();
+
   return (
     <div className="relative z-10 flex w-full items-center justify-between border-b border-[#CACACA] bg-warm-white px-10 py-7">
       <Link
@@ -41,7 +44,12 @@ export default function CustomerNavbar() {
           />
         </Link>
 
-        <Link href="/sign-out">
+        <Link
+          href="/sign-out"
+          onClick={() => {
+            logout();
+          }}
+        >
           <Image
             src="/icons/logout.svg"
             alt="Log out Icon"

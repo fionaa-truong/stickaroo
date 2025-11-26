@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
+import { useAuth } from "../AuthContext";
 
 export default function AdminNavbar() {
+  const { logout } = useAuth();
   const [gridOpen, setGridOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +80,12 @@ export default function AdminNavbar() {
           />
         </Link>
 
-        <Link href="/sign-out">
+        <Link
+          href="/sign-out"
+          onClick={() => {
+            logout();
+          }}
+        >
           <Image
             src="/icons/logout.svg"
             alt="Log out Icon"

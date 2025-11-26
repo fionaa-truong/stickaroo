@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useAuth } from "../AuthContext";
 
 export default function SellerNavbar() {
+  const { logout } = useAuth();
+
   return (
     <div className="relative z-10 flex w-full items-center justify-between border-b border-[#CACACA] bg-warm-white px-10 py-7">
       <Link
@@ -39,7 +42,12 @@ export default function SellerNavbar() {
             className="transition-transform hover:scale-110"
           />
         </Link>
-        <Link href="/sign-out">
+        <Link
+          href="/sign-out"
+          onClick={() => {
+            logout();
+          }}
+        >
           <Image
             src="/icons/logout.svg"
             alt="Log out Icon"
