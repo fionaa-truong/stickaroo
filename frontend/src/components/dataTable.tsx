@@ -3,13 +3,13 @@ interface TableProps {
   data?: Record<string, any>[];
 }
 
-// TODO: maybe make table just fit content instead of fixing it to 3/4 of the page
 export default function DataTable({ columns, data }: TableProps) {
   return (
     <div className="flex justify-center">
       <div className="w-3/4 overflow-hidden rounded-lg shadow-lg shadow-taffy">
         <table className="w-full">
           <thead className="bg-chewed-gum text-grape-jelly">
+            {/* dynamically create table headers based on the provided columns */}
             <tr>
               {columns.map((col, colIndex) => (
                 <th
@@ -22,6 +22,7 @@ export default function DataTable({ columns, data }: TableProps) {
             </tr>
           </thead>
 
+          {/* dynamically fill in table entries based on the provided data */}
           <tbody>
             {data?.map((row, rowIndex) => (
               <tr

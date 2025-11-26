@@ -8,45 +8,43 @@ import os
 from db import database
 from models import User, Product, UserType, Cart, CartItem, CustomerOrder, OrderItem
 
-app = Flask(__name__)
-CORS(app, origins=["http://localhost:3000"])
+app = Flask(__name__) # create an instance of the flask app
+CORS(app, origins=["http://localhost:3000"]) # page to access the UI
 
+# retrieve database information
 DB_USER = os.getenv("DB_USER", "myuser")
 DB_PASS = os.getenv("DB_PASS", "mypassword")
 DB_HOST = os.getenv("DB_HOST", "db")
 DB_NAME = os.getenv("DB_NAME", "stickaroo")
 
+# retrieve the database based on the user, password, host, and database name
 DATABASE_URL = f"mysql+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}:3306/{DB_NAME}"
 
+# handles image uploads
 UPLOAD_FOLDER = "uploads/"
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
+# configure flask 
 app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
+# initialize the database
 database.init_app(app)
 
+# create a folder to store uploaded images if it does not already exist
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
+# allowed file name formats
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+# view uploaded files
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
-    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
-
-# remove or change later
-@app.route("/api/db-test")
-def db_test():
-    try:
-        with database.engine.connect() as conn:
-            result = conn.execute(text("SELECT 1")).fetchone()
-        return jsonify(success=True, result=result[0])
-    except Exception as e:
-        return jsonify(success=False, error=str(e)), 500
+    return send_from_directory(app.config["UPLOAD_FOLDER"], filename) # retrieve the file to display
 
 # get/view users from user table
 @app.route("/users")
@@ -141,11 +139,6 @@ def add_user():
         database.session.rollback()
         return {"error": str(e)}, 500
 
-# web page to insert data into user table
-@app.route("/add-user", methods=["GET"])
-def add_user_page():
-    return render_template("add_user.html")
-
 # update user info
 @app.route("/update_user", methods=["PUT"])
 def update_user():
@@ -232,8 +225,7 @@ def login():
         print("ERROR in /login", e)
         return {"error": str(e)}, 500
 
-
-
+# retrieve all products in the database
 @app.route("/products", methods=["GET"])
 def get_products():
     try: 
@@ -263,9 +255,11 @@ def get_products():
     except Exception as e:
         print("ERROR IN /products")
         return {"error": str(e)}, 500
-    
+
+# retrieve all products of a specified seller
 @app.route("/products/seller/<int:seller_id>", methods=["GET"])
 def get_seller_products(seller_id):
+    # TODO: TEST AND COMMENT
     try:
         products = Product.query.options(joinedload(Product.seller)).filter(
             Product.seller_id == seller_id
@@ -378,26 +372,32 @@ def create_product():
         database.session.rollback()
         return {"error": str(e)}, 500
 
+# allow sellers to update their product information
 @app.route("/products/<int:prod_id>", methods=["PUT"])
 def update_product(prod_id):
     try:
-        data = request.json
+        data = request.json # extract json from HTTP request
+
+        # retrieves respective information from JSON 
         name = data.get("name")
         price = data.get("price")
         stock = data.get("stock")
         seller_id = data.get("sellerId")
 
+        # equivalent to WHERE in raw SQL
         product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first() 
         
         if not product:
             return jsonify({"error": "Product not found!"}), 404
 
+        # assign variables based on retrieved data 
         product.product_name = name
         product.price = price
         product.stock = stock
 
         database.session.commit()
 
+        # dictionary to store all product data
         product_data = {
             "id": product.product_id,
             "name": product.product_name,
@@ -408,6 +408,7 @@ def update_product(prod_id):
             "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
         }
 
+        # return data as a JSON
         return jsonify(product_data)
     
     except Exception as e:
@@ -415,22 +416,28 @@ def update_product(prod_id):
         database.session.rollback()
         return {"error": str(e)}, 500   
     
+# allow sellers to delete their existing products
 @app.route("/products/<int:prod_id>", methods=["DELETE"])
 def delete_product(prod_id):
     try:
-        data = request.json
-        seller_id = data.get("sellerId")
+        data = request.json # extract json from HTTP request
+        seller_id = data.get("sellerId") # retrieve the seller id
 
+        # equivalent to WHERE in raw SQL
         product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first()
         
         if not product:
             return jsonify({"error": "Product not found!"}), 404
 
+        # attemptst to retrieve the image
         try:
             file_path = os.path.join(app.config["UPLOAD_FOLDER"], product.image_url)
+
+            # removes the image from the local storage if it exists
             if os.path.exists(file_path):
                 os.remove(file_path)
                 print(f"Deleted image file: {file_path}")
+
         except Exception as file_error:
             print(f"Warning: Could not delete image file: {file_error}")
 
@@ -477,14 +484,12 @@ def get_cart():
 @app.route("/orders/seller/<int:seller_id>", methods=["GET"])
 def get_seller_orders(seller_id):
     try:
-        print(f"Requested seller_id: {seller_id}")
-
-        # Query the database for orders related to this seller
-        # This assumes you have relationships between orders, order_items, and products
+        # does a query by selecting specific fields, joining tables, filtering certain conditions, and only displaying distinct rows
         orders = database.session.query(
-            CustomerOrder.order_no.label('order_num'),
+            # equivalent to `SELECT order_num, total` in raw sql
+            CustomerOrder.order_no.label('order_num'), 
             CustomerOrder.order_date,
-            CustomerOrder.total_amount.label('total'),
+            CustomerOrder.total_amount.label('total'), 
             CustomerOrder.status,
             CustomerOrder.customer_id,
             User.first_name,
@@ -499,7 +504,9 @@ def get_seller_orders(seller_id):
             Product.seller_id == seller_id
         ).distinct().all()
 
-        orders_list = []
+        orders_list = [] # initialize list to store order
+
+        # iterate through each order to retrieve its information
         for order in orders:
             customer_name = f"{order.first_name} {order.last_name}"
             orders_list.append({
@@ -511,16 +518,20 @@ def get_seller_orders(seller_id):
                 "customer_name": customer_name
             })
 
+        # return it as a JSON
         return jsonify({"orders": orders_list})
 
     except Exception as e:
         print(f"ERROR IN /orders/seller: {e}")
         return {"error": str(e)}, 500
 
+# the order items of a certain order from a specified seller
 @app.route("/orders/<int:order_num>/seller/<int:seller_id>/items", methods=["GET"])
 def get_seller_order_items(order_num, seller_id):
     try:
+        # does a query to select fields, join tables, and filter conditions
         order_items = database.session.query(
+            # equivalent to `SELECT product_ID, qty` in raw sql
             OrderItem.product_id.label('product_ID'),
             OrderItem.item_price,
             OrderItem.quantity.label('qty'),
@@ -535,7 +546,9 @@ def get_seller_order_items(order_num, seller_id):
         if not order_items:
             return jsonify({"error": "Order not found or you don't have permission to view it"}), 404
 
-        items_list = []
+        items_list = [] # initialize list to store order items
+
+        # iterate through each order item and add its respective information
         for item in order_items:
             items_list.append({
                 "product_ID": item.product_ID,
@@ -544,6 +557,7 @@ def get_seller_order_items(order_num, seller_id):
                 "product_name": item.product_name
             })
             
+        # return as a JSON
         return jsonify({
             "order_items": items_list, 
             "order_num": order_num
