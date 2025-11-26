@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuth } from "../../components/AuthContext";
 import CustomerNavbar from "../../components/navbars/customerNavbar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,6 +9,7 @@ import { useRouter } from "next/navigation";
 // page for sign ups, creating new users
 export default function Signup() {
   const router = useRouter();
+  const { login } = useAuth();
 
   // Customer, Seller, Admin
   const [typeUser, setType] = useState("customer");
@@ -43,6 +45,7 @@ export default function Signup() {
 
       // check if successful, then take user to account page
       if (res.ok) {
+        login(user);
         router.push("/account");
         // otherwise failure, and send an error message
       } else {

@@ -1,6 +1,8 @@
+"use client";
 import Link from "next/link";
 import CustomerStickerInfo from "../components/customerStickerInfo";
-
+import { useAuth } from "../components/AuthContext";
+import { useRouter } from "next/navigation";
 // temp landing page
 // TODO: Think about if the customer/seller should display the name AND ID or just ID
 // TODO: replace temporary components with customer landing page
@@ -10,11 +12,22 @@ import CustomerStickerInfo from "../components/customerStickerInfo";
 // 3. pass in props in another file
 
 export default function Home() {
+  const { logout } = useAuth();
+  const router = useRouter();
   return (
     <div className="flex flex-col items-center justify-center">
       <h1 className="animate-gradient my-8 bg-gradient-to-r from-magenta via-taffy to-cherry-blossom bg-clip-text text-center text-4xl font-extrabold text-transparent">
         Browse Stickers
       </h1>
+
+      <button
+        onClick={() => {
+          logout();
+          router.push("/sign-in");
+        }}
+      >
+        Logout
+      </button>
       <div className="mb-20 mt-5 grid grid-cols-3 gap-x-32 gap-y-20">
         <CustomerStickerInfo productName="Samoyed" seller="Eve" price={1.2} />
         <CustomerStickerInfo productName="Shiba" seller="Alice" price={2.45} />
