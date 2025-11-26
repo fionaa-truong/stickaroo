@@ -1,47 +1,63 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import DataTable from "../../../components/dataTable";
+import { useState, useMemo, useEffect } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import DataTable from "../../../../components/dataTable";
 
 export default function ViewOrderItems() {
-  const columns = ["product_ID", "item_price", "qty"];
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const orderNum = params.orderNum;
+  const sellerId = searchParams.get("sellerId");
+  const columns = ["product_ID", "product_name", "item_price", "qty"];
 
-  // temp hard coded users
-  const order_items = [
-    {
-      product_ID: 101,
-      item_price: 999.99,
-      qty: 1,
-    },
-    {
-      product_ID: 102,
-      item_price: 29.99,
-      qty: 2,
-    },
-    {
-      product_ID: 201,
-      item_price: 699.99,
-      qty: 1,
-    },
-    {
-      product_ID: 301,
-      item_price: 149.99,
-      qty: 3,
-    },
-    {
-      product_ID: 401,
-      item_price: 449.99,
-      qty: 2,
-    },
-  ];
+  const [orderItems, setOrderItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
   const [selectedSort, setSelectedSort] = useState("ascProdID");
 
+  useEffect(() => {
+    const fetchOrderItems = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const url = `http://localhost:5001/orders/${orderNum}/seller/${sellerId}/items`;
+        console.log("Fetching order items from:", url);
+
+        const res = await fetch(url);
+
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.error || "Failed to fetch order items");
+        }
+
+        const data = await res.json();
+        console.log("Order items data received:", data);
+        setOrderItems(data.order_items);
+      } catch (err) {
+        setError(err.message || "Failed to load order items");
+        console.error("Error fetching order items:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (orderNum && sellerId) {
+      fetchOrderItems();
+    } else {
+      setError("Missing order number or seller ID");
+      setLoading(false);
+    }
+  }, [orderNum, sellerId]);
+
   // filter and/or sort based on selections
   const filteredOrderItems = useMemo(() => {
-    let filtered = order_items;
+    let filtered = orderItems;
 
     if (selectedProductID !== "allProductIDs") {
       filtered = filtered.filter(
@@ -69,18 +85,57 @@ export default function ViewOrderItems() {
     });
 
     return filtered;
-  }, [order_items, selectedProductID, selectedSort]);
+  }, [orderItems, selectedProductID, selectedSort]);
 
   const productIDs = useMemo(() => {
-    const ids = order_items.map((item) => item.product_ID);
+    const ids = orderItems.map((item) => item.product_ID);
     return [...new Set(ids)]; // remove duplicates
-  }, [order_items]);
+  }, [orderItems]);
+
+  if (loading) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
+          Order #{orderNum} Items
+        </h1>
+        <div className="text-center text-lg">Loading order items...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
+          Order #{orderNum} Items
+        </h1>
+        <div className="text-center text-lg text-red-600">{error}</div>
+        <div className="flex justify-center">
+          <button
+            onClick={() => router.back()}
+            className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"
+          >
+            ← Back to Orders
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
-        View Order Items
+        Order #{orderNum} Items
       </h1>
+      <div className="flex justify-center">
+        <button
+          onClick={() => router.back()}
+          className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"
+        >
+          ← Back to Orders
+        </button>
+      </div>
+
       {/* Drop downs for filtering */}
       <div className="flex flex-row justify-center gap-28">
         {/* Filter by product id */}

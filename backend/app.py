@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.utils import secure_filename
 import os
 from db import database
-from models import User, Product, UserType, Cart, CartItem
+from models import User, Product, UserType, Cart, CartItem, CustomerOrder, OrderItem
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
@@ -472,6 +472,86 @@ def get_cart():
         return {"error": str(e)}, 500
     
 
+    
+# retrieve a specific sellers orders
+@app.route("/orders/seller/<int:seller_id>", methods=["GET"])
+def get_seller_orders(seller_id):
+    try:
+        print(f"Requested seller_id: {seller_id}")
+
+        # Query the database for orders related to this seller
+        # This assumes you have relationships between orders, order_items, and products
+        orders = database.session.query(
+            CustomerOrder.order_no.label('order_num'),
+            CustomerOrder.order_date,
+            CustomerOrder.total_amount.label('total'),
+            CustomerOrder.status,
+            CustomerOrder.customer_id,
+            User.first_name,
+            User.last_name
+        ).join(
+            OrderItem, CustomerOrder.order_no == OrderItem.order_no
+        ).join(
+            Product, OrderItem.product_id == Product.product_id
+        ).join(
+            User, CustomerOrder.customer_id == User.user_id
+        ).filter(
+            Product.seller_id == seller_id
+        ).distinct().all()
+
+        orders_list = []
+        for order in orders:
+            customer_name = f"{order.first_name} {order.last_name}"
+            orders_list.append({
+                "order_num": order.order_num,
+                "order_date": order.order_date.isoformat() if order.order_date else None,
+                "total": float(order.total) if order.total else 0.0,
+                "status": order.status,
+                "customer_id": order.customer_id,
+                "customer_name": customer_name
+            })
+
+        return jsonify({"orders": orders_list})
+
+    except Exception as e:
+        print(f"ERROR IN /orders/seller: {e}")
+        return {"error": str(e)}, 500
+
+@app.route("/orders/<int:order_num>/seller/<int:seller_id>/items", methods=["GET"])
+def get_seller_order_items(order_num, seller_id):
+    try:
+        order_items = database.session.query(
+            OrderItem.product_id.label('product_ID'),
+            OrderItem.item_price,
+            OrderItem.quantity.label('qty'),
+            Product.product_name
+        ).join(
+            Product, OrderItem.product_id == Product.product_id
+        ).filter(
+            OrderItem.order_no == order_num,
+            Product.seller_id == seller_id
+        ).all()
+
+        if not order_items:
+            return jsonify({"error": "Order not found or you don't have permission to view it"}), 404
+
+        items_list = []
+        for item in order_items:
+            items_list.append({
+                "product_ID": item.product_ID,
+                "item_price": float(item.item_price) if item.item_price else 0.0,
+                "qty": item.qty,
+                "product_name": item.product_name
+            })
+            
+        return jsonify({
+            "order_items": items_list, 
+            "order_num": order_num
+        })
+    
+    except Exception as e:
+        print(f"ERROR IN /orders/seller/items: {e}")
+        return {"error": str(e)}, 500
 
 # temporary replace this with something else
 @app.route("/", methods=['POST', 'GET'])

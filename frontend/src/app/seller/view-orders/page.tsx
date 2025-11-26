@@ -1,63 +1,78 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
+import { useRouter } from "next/navigation";
 
 // TODO: LINK WITH ORDER ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
 // TODO: filter to just the seller's user
 
 export default function ViewOrders() {
-  const columns = ["order_num", "order_date", "total", "status", "customer"];
+  // TEMP SELLER ID
+  // TODO: dynamically obtain
+  const sellerId = 9;
 
-  // temp hard coded users
-  const orders = [
-    {
-      order_num: 1001,
-      order_date: "2025-11-16",
-      total: "$156.99",
-      status: "delivered",
-      customer_id: 3,
-      customer_name: "Alice Eve",
-    },
-    {
-      order_num: 1002,
-      order_date: "2025-11-16",
-      total: "$89.5",
-      status: "shipped",
-      customer_id: 3,
-      customer_name: "Alice Eve",
-    },
-    {
-      order_num: 1003,
-      order_date: "2025-09-17",
-      total: "$234.75",
-      status: "ordered",
-      customer_id: 5,
-      customer_name: "Diana Prince",
-    },
-    {
-      order_num: 1004,
-      order_date: "2025-12-18",
-      total: "$67.25",
-      status: "delivered",
-      customer_id: 7,
-      customer_name: "Bruce Wayne",
-    },
-    {
-      order_num: 1005,
-      order_date: "2025-10-19",
-      total: "$189.99",
-      status: "shipped",
-      customer_id: 3,
-      customer_name: "Alice Eve",
-    },
+  const router = useRouter();
+
+  const columns = [
+    "order_num",
+    "order_date",
+    "total",
+    "status",
+    "customer",
+    "details",
   ];
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // set default states for customer, status, date, and sorting mechanism
   const [selectedCustomer, setSelectedCustomer] = useState("allCustomers");
   const [selectedStatus, setSelectedStatus] = useState("allStatus");
   const [selectedDate, setSelectedDate] = useState("allDates");
   const [selectedSort, setSelectedSort] = useState("ascID");
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const url = `http://localhost:5001/orders/seller/${sellerId}`;
+        console.log("Fetching from URL:", url);
+
+        const res = await fetch(url);
+
+        if (!res.ok) {
+          let errMessage = `HTTP error! status: ${res.status}`;
+          try {
+            const errData = await res.json();
+            errMessage = errData.error || errMessage;
+            console.log("Error response data:", errData);
+          } catch (parseErr) {
+            console.log("Could not parse error response:", parseErr);
+          }
+          throw new Error(errMessage);
+        }
+
+        const data = await res.json();
+        console.log("Success! Data received:", data);
+
+        setOrders(data.orders || []);
+      } catch (err) {
+        setError("Failed to load orders!");
+        console.error("Error fetching orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, [sellerId]);
+
+  const handleViewOrderItems = (orderNum: number) => {
+    router.push(`/seller/view-order-items/${orderNum}?sellerId=${sellerId}`);
+  };
 
   // filter and/or sort based on selections
   const filteredOrders = useMemo(() => {
@@ -126,11 +141,38 @@ export default function ViewOrders() {
     return [...new Map(customerList.map((c) => [c.id, c])).values()];
   }, [orders]);
 
+  if (loading) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
+          View Orders
+        </h1>
+        <p className="animate-pulse text-center text-2xl text-cherry-blossom">
+          Loading your orders ...
+        </p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
+          View Orders
+        </h1>
+        <p className="text-center text-2xl text-red-600">{error}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
         View Orders
       </h1>
+      <div className="text-center text-2xl text-taffy">
+        Showing orders for Seller ID: {sellerId}
+      </div>
       {/* Drop downs for filtering */}
       <div className="flex flex-row justify-center gap-28">
         {/* Filter by customer */}
@@ -212,6 +254,16 @@ export default function ViewOrders() {
           data={filteredOrders.map((order) => ({
             ...order,
             customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
+            total: `$${order.total.toFixed(2)}`,
+            details: (
+              <button
+                onClick={() => handleViewOrderItems(order.order_num)}
+                className="gap-1 rounded-md bg-lilac/50 px-3 py-1 text-sm text-white hover:bg-lilac/20"
+              >
+                View Items
+                <span>→</span>
+              </button>
+            ),
           }))}
         />
       ) : (
