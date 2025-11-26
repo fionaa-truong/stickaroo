@@ -13,6 +13,7 @@ export default function Dashboard() {
         Seller Dashboard
       </h1>
 
+      {/* Seller dashboard enables sellers to choose between adding a new product and editing an exisiting product */}
       <div className="flex flex-row items-center justify-center gap-10">
         <label className="flex gap-1 text-lg text-lilac">
           Edit Products

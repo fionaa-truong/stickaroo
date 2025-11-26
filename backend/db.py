@@ -2,8 +2,9 @@ import mariadb
 import os
 from flask_sqlalchemy import SQLAlchemy
 
-database = SQLAlchemy()
+database = SQLAlchemy() # connection to SQLAlchemy
 
+# connect to db 
 def get_connection():
     return mariadb.connect(
         host=os.getenv("DB_HOST", "db"),
@@ -13,6 +14,7 @@ def get_connection():
         port=int(os.getenv("DB_PORT", 3306))
     )
 
+# initialize the db
 def init_database(app):
     database.init_app(app)
     with app.app_context():
