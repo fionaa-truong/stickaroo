@@ -45,7 +45,7 @@ export default function Signup() {
 
       // check if successful, then take user to account page
       if (res.ok) {
-        login(user);
+        login(data.user);
         router.push("/account");
         // otherwise failure, and send an error message
       } else {

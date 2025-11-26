@@ -34,7 +34,7 @@ export default function SignIn() {
         return;
       }
 
-      login(user);
+      login(data.user);
 
       // store user info
       //localStorage.setItem("user", JSON.stringify(data.user));
