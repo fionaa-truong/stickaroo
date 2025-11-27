@@ -1,49 +1,34 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewCartItems() {
-  const columns = ["product_ID", "seller_id", "seller", "item_price", "qty"];
-
-  // temp hard coded users
-  const cart_items = [
-    {
-      product_ID: 101,
-      seller_id: 1,
-      seller: "TechStore",
-      item_price: 999.99,
-      qty: 1,
-    },
-    {
-      product_ID: 102,
-      seller_id: 1,
-      seller: "TechStore",
-      item_price: 29.99,
-      qty: 2,
-    },
-    {
-      product_ID: 201,
-      seller_id: 2,
-      seller: "MobileHub",
-      item_price: 699.99,
-      qty: 1,
-    },
-    {
-      product_ID: 301,
-      seller_id: 3,
-      seller: "AudioWorld",
-      item_price: 149.99,
-      qty: 3,
-    },
-    {
-      product_ID: 401,
-      seller_id: 1,
-      seller: "TechStore",
-      item_price: 449.99,
-      qty: 2,
-    },
+  const columns = [
+    "product_id",
+    "seller_id",
+    "seller",
+    "price_per_item",
+    "quantity",
   ];
+
+  // list of cart_items that exist in backend
+  const [cart_items, setCartItems] = useState([]);
+
+  useEffect(() => {
+    async function fetchItems() {
+      try {
+        // retireve from cart-item endpoint
+        const res = await fetch("http://localhost:5001/cart-items");
+        const data = await res.json();
+        setCartItems(data.cart_items);
+      } catch (err) {
+        console.error("Error fetching cart_items:", err);
+      }
+    }
+
+    fetchItems();
+  }, []);
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
@@ -56,7 +41,7 @@ export default function ViewCartItems() {
 
     if (selectedProductID !== "allProductIDs") {
       filtered = filtered.filter(
-        (item) => item.product_ID.toString() === selectedProductID
+        (item) => item.product_id.toString() === selectedProductID
       );
     }
 
@@ -69,21 +54,21 @@ export default function ViewCartItems() {
     filtered = [...filtered].sort((a, b) => {
       switch (selectedSort) {
         case "ascProdID":
-          return a.product_ID - b.product_ID;
+          return a.product_id - b.product_id;
         case "descProdID":
-          return b.product_ID - a.product_ID;
+          return b.product_id - a.product_id;
         case "descSellerID":
           return a.seller.localeCompare(b.seller);
         case "ascSellerID":
           return b.seller.localeCompare(a.seller);
         case "ascItemPrice":
-          return a.item_price - b.item_price;
+          return a.price_per_item - b.price_per_item;
         case "descItemPrice":
-          return b.item_price - a.item_price;
-        case "ascQty":
-          return a.qty - b.qty;
-        case "descQty":
-          return b.qty - a.qty;
+          return b.price_per_item - a.price_per_item;
+        case "ascquantity":
+          return a.quantity - b.quantity;
+        case "descquantity":
+          return b.quantity - a.quantity;
         default:
           return 0;
       }
@@ -93,7 +78,7 @@ export default function ViewCartItems() {
   }, [cart_items, selectedProductID, selectedSeller, selectedSort]);
 
   const productIDs = useMemo(() => {
-    const ids = cart_items.map((item) => item.product_ID);
+    const ids = cart_items.map((item) => item.product_id);
     return [...new Set(ids)]; // remove duplicates
   }, [cart_items]);
 
@@ -167,8 +152,8 @@ export default function ViewCartItems() {
             <option value="descSellerID">Descending Seller ID</option>
             <option value="ascItemPrice">Ascending Item Price</option>
             <option value="descItemPrice">Descending Item Price</option>
-            <option value="ascQty">Ascending Quantity</option>
-            <option value="descQty">Descending Quantity</option>
+            <option value="ascquantity">Ascending Quantity</option>
+            <option value="descquantity">Descending Quantity</option>
           </select>
         </div>
       </div>
