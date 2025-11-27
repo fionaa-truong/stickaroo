@@ -19,6 +19,7 @@ export default function ViewOrders() {
     "customer",
     "details",
   ];
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -137,6 +138,32 @@ export default function ViewOrders() {
 
     return filtered;
   }, [orders, selectedCustomer, selectedStatus, selectedDate, selectedSort]);
+
+  // updates an orders status and ensures that the backend reflects the change
+  const updateOrderStatus = async (orderNum: number, newStatus: string) => {
+    try {
+      const res = await fetch(
+        `http://localhost:5001/orders/${orderNum}/status`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        }
+      );
+
+      // error message if status update failed
+      if (!res.ok) throw new Error("Failed to update");
+
+      // updates the previous status to the new status
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.order_num === orderNum ? { ...order, status: newStatus } : order
+        )
+      );
+    } catch (err) {
+      console.error("Error updating status:", err);
+    }
+  };
 
   // used when displaying customer information
   const customers = useMemo(() => {
@@ -263,12 +290,27 @@ export default function ViewOrders() {
           data={filteredOrders.map((order) => ({
             ...order,
             customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
+            // each order's status can be updated independently
+            status: (
+              <select
+                value={order.status}
+                onChange={(e) =>
+                  updateOrderStatus(order.order_num, e.target.value)
+                }
+                className="rounded-xl border border-grape-jelly bg-lavender px-2 py-1 text-sm text-grape-jelly"
+              >
+                <option value="ordered">Ordered</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+              </select>
+            ),
+
             total: `$${order.total.toFixed(2)}`,
             // redirect to the corresponding order items
             details: (
               <button
                 onClick={() => handleViewOrderItems(order.order_num)}
-                className="gap-1 rounded-md bg-lilac/50 px-3 py-1 text-sm text-white hover:bg-lilac/20"
+                className="gap-1 rounded-md bg-lilac/60 px-3 py-1 text-sm text-white hover:bg-lilac/20"
               >
                 View Items
                 <span>→</span>
