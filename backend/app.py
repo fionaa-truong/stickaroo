@@ -488,14 +488,16 @@ def get_cart():
         print("ERROR IN /carts:", e)
         return {"error": str(e)}, 500
     
-
+# see all cart-items taht exist in database (admin)
 @app.route("/cart-items")
 def get_cart_items():
     try:
+        # join CartItem, Product, User
         all_cart_items = CartItem.query.options(joinedload(CartItem.product).joinedload(Product.seller)).all()
 
         cart_items = []
 
+        # create cart item objects that contain data that needs to be displayed
         for cart_item in all_cart_items:
             cart_items.append({
                 "cart_id": cart_item.cart_id,
@@ -517,9 +519,12 @@ def get_cart_items():
 @app.route("/orders")
 def get_orders_admin():
     try:
+
+        # join Order, User
         all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
         orders_list = []
 
+        # create order objects that contain all data that needs to be displayed 
         for order in all_orders:
             orders_list.append({
                 "order_num": order.order_no,
@@ -535,13 +540,15 @@ def get_orders_admin():
         print("ERROR IN /orders", e)
         return {"error": str(e)}, 500
         
-
+# view all order items that exist in database (admin)
 @app.route("/order-items")
 def get_order_items():
     try:
+        # join OrderItem, Product, User
         all_order_items = OrderItem.query.options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
         order_items = []
 
+        # get all data that needs to be displayed in table
         for order_item in all_order_items:
             order_items.append({
                 "product_ID": order_item.product_id,

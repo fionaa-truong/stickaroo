@@ -12,11 +12,13 @@ export default function ViewCartItems() {
     "quantity",
   ];
 
+  // list of cart_items that exist in backend
   const [cart_items, setCartItems] = useState([]);
 
   useEffect(() => {
     async function fetchItems() {
       try {
+        // retireve from cart-item endpoint
         const res = await fetch("http://localhost:5001/cart-items");
         const data = await res.json();
         setCartItems(data.cart_items);
