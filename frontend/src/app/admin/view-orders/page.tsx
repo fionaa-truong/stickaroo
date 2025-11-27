@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 // TODO: LINK WITH ORDER ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
@@ -8,49 +8,21 @@ import DataTable from "../../../components/dataTable";
 export default function ViewOrders() {
   const columns = ["order_num", "order_date", "total", "status", "customer"];
 
-  // temp hard coded users
-  const orders = [
-    {
-      order_num: 1001,
-      order_date: "2025-11-16",
-      total: "$156.99",
-      status: "delivered",
-      customer_id: 3,
-      customer_name: "Alice Eve",
-    },
-    {
-      order_num: 1002,
-      order_date: "2025-11-16",
-      total: "$89.5",
-      status: "shipped",
-      customer_id: 3,
-      customer_name: "Alice Eve",
-    },
-    {
-      order_num: 1003,
-      order_date: "2025-09-17",
-      total: "$234.75",
-      status: "ordered",
-      customer_id: 5,
-      customer_name: "Diana Prince",
-    },
-    {
-      order_num: 1004,
-      order_date: "2025-12-18",
-      total: "$67.25",
-      status: "delivered",
-      customer_id: 7,
-      customer_name: "Bruce Wayne",
-    },
-    {
-      order_num: 1005,
-      order_date: "2025-10-19",
-      total: "$189.99",
-      status: "shipped",
-      customer_id: 3,
-      customer_name: "Alice Eve",
-    },
-  ];
+  const [orders, setOrders] = useState([]);
+
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const res = await fetch("http://localhost:5001/orders");
+        const data = await res.json();
+        setOrders(data.orders);
+      } catch (err) {
+        console.error("Error fetching orders:", err);
+      }
+    }
+
+    fetchOrders();
+  }, []);
 
   // set default states for customer, status, date, and sorting mechanism
   const [selectedCustomer, setSelectedCustomer] = useState("allCustomers");
