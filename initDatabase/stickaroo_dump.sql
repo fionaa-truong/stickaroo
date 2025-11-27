@@ -120,10 +120,10 @@ LOCK TABLES `customer_order` WRITE;
 set autocommit=0;
 INSERT INTO `customer_order` VALUES
 (1,'2025-11-25',12.48,'delivered',3),
-(2,'2025-11-25',16.24,'processing',6), 
+(2,'2025-11-25',16.24,'shipped',6), 
 (3,'2025-11-25',21.75,'ordered',7),
 (4,'2025-11-26',4.99,'ordered',3),  
-(5,'2025-11-27',14.75,'processing',6);
+(5,'2025-11-27',14.75,'shipped',6);
 /*!40000 ALTER TABLE `customer_order` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;

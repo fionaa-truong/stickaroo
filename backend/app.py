@@ -856,6 +856,35 @@ def get_seller_order_items(order_num, seller_id):
     except Exception as e:
         print(f"ERROR IN /orders/seller/items: {e}")
         return {"error": str(e)}, 500
+    
+# update the order status of a specific order
+@app.route("/orders/<int:order_num>/status", methods=["PUT"])
+def update_order_status(order_num):
+    try:
+        data = request.get_json() # retrieve data as a JSON
+        new_status = data.get("status") # specifically extract the status
+
+        # error if invalid status
+        if new_status not in ["ordered", "shipped", "delivered"]:
+            return {"error": "Invalid status"}, 400
+
+        # retrieve the order number with the updated status
+        order = CustomerOrder.query.filter_by(order_no=order_num).first()
+
+        # error if invalid ordder
+        if not order:
+            return {"error": "Order not found"}, 404
+
+        # update the order status with the new status
+        order.status = new_status
+        database.session.commit()
+
+        return {"message": "Status updated successfully"}
+
+    except Exception as e:
+        print(f"ERROR IN update_order_status: {e}")
+        return {"error": str(e)}, 500
+
 
 # temporary replace this with something else
 @app.route("/", methods=['POST', 'GET'])
