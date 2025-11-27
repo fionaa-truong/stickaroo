@@ -535,7 +535,26 @@ def get_orders_admin():
         print("ERROR IN /orders", e)
         return {"error": str(e)}, 500
         
-    
+
+@app.route("/order-items")
+def get_order_items():
+    try:
+        all_order_items = OrderItem.query.options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
+        order_items = []
+
+        for order_item in all_order_items:
+            order_items.append({
+                "product_ID": order_item.product_id,
+                "item_price": order_item.item_price,
+                "qty": order_item.quantity,
+                "seller_id": order_item.product.seller_id,
+                "seller": f"{order_item.product.seller.first_name} {order_item.product.seller.last_name}",
+
+            })
+        return {"order_items": order_items}
+    except Exception as e:
+        print("ERROR IN /cart-items:", e)
+        return {"error": str(e)}, 500 
 
     
 # retrieve a specific sellers orders

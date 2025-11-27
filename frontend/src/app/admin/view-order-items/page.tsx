@@ -1,49 +1,27 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewOrderItems() {
   const columns = ["product_ID", "seller_id", "seller", "item_price", "qty"];
 
   // temp hard coded users
-  const order_items = [
-    {
-      product_ID: 101,
-      seller_id: 1,
-      seller: "TechStore",
-      item_price: 999.99,
-      qty: 1,
-    },
-    {
-      product_ID: 102,
-      seller_id: 1,
-      seller: "TechStore",
-      item_price: 29.99,
-      qty: 2,
-    },
-    {
-      product_ID: 201,
-      seller_id: 2,
-      seller: "MobileHub",
-      item_price: 699.99,
-      qty: 1,
-    },
-    {
-      product_ID: 301,
-      seller_id: 3,
-      seller: "AudioWorld",
-      item_price: 149.99,
-      qty: 3,
-    },
-    {
-      product_ID: 401,
-      seller_id: 1,
-      seller: "TechStore",
-      item_price: 449.99,
-      qty: 2,
-    },
-  ];
+  const [order_items, setOrderItems] = useState([]);
+
+  useEffect(() => {
+    async function fetchItems() {
+      try {
+        const res = await fetch("http://localhost:5001/order-items");
+        const data = await res.json();
+        setOrderItems(data.order_items);
+      } catch (err) {
+        console.error("Error fetching cart_items:", err);
+      }
+    }
+
+    fetchItems();
+  }, []);
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
