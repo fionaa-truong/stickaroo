@@ -341,11 +341,14 @@ def create_product():
         stock = int(stock)
         seller_id = int(seller_id)
 
-        # verify seller exists
+        # equivalent to WHERE in raw SQL, filtering for a specific user id
         seller = User.query.filter_by(user_id=seller_id).first()
+
+         # verify seller exists
         if not seller:
             return {"error": "Seller not found"}, 404
         
+        # verify that the user is a seller
         if seller.user_type != UserType.SELLER:
             return {"error": "User is not a seller"}, 400
 
@@ -396,9 +399,10 @@ def update_product(prod_id):
         stock = data.get("stock")
         seller_id = data.get("sellerId")
 
-        # equivalent to WHERE in raw SQL
+        # equivalent to WHERE in raw SQL, filtering for the respective product id from a specific seller
         product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first() 
         
+        # check if the product exists
         if not product:
             return jsonify({"error": "Product not found!"}), 404
 
@@ -435,13 +439,14 @@ def delete_product(prod_id):
         data = request.json # extract json from HTTP request
         seller_id = data.get("sellerId") # retrieve the seller id
 
-        # equivalent to WHERE in raw SQL
+        # equivalent to WHERE in raw SQL, filtering for the respective product id from a specific seller
         product = Product.query.filter_by(product_id=prod_id, seller_id=seller_id).first()
         
+        # check if the product exists
         if not product:
             return jsonify({"error": "Product not found!"}), 404
 
-        # attemptst to retrieve the image
+        # attempts to retrieve the image
         try:
             file_path = os.path.join(app.config["UPLOAD_FOLDER"], product.image_url)
 
@@ -490,19 +495,28 @@ def get_cart():
         print("ERROR IN /carts:", e)
         return {"error": str(e)}, 500
     
+# get a specific customer's cart
 @app.route("/cart/customer/<int:customer_id>", methods=["GET"])
 def get_customer_cart(customer_id):
     try:
+        # retrieve the cart from the database
+        # equivalent to WHERE in raw SQL, filtering for a specific customer id
         cart = Cart.query.filter_by(customer_id=customer_id).first()
         
+        # check if the cart exists
         if not cart:
             return {"items": []}
-            
+
+        # retrieve the cart items from the database
+        # equivalent to WHERE in raw SQL, filtering for a specific cart id, and retrieves the coresponding product 
+        #   and seller details via JOIN
         cart_items = CartItem.query.filter_by(cart_id=cart.cart_id).options(
             joinedload(CartItem.product).joinedload(Product.seller)
         ).all()
         
-        items_list = []
+        items_list = [] # initialize an empty list to store the cart items
+
+        # iterate through each item in the cart and appends its details to a dictionary
         for item in cart_items:
             items_list.append({
                 "product_id": item.product.product_id,
@@ -518,6 +532,169 @@ def get_customer_cart(customer_id):
 
     except Exception as e:
         print("ERROR IN /cart:", e)
+        return {"error": str(e)}, 500
+
+# allows customers to add items to their cart    
+@app.route("/cart/customer/<int:customer_id>", methods=["POST"])
+def add_to_cart(customer_id):
+    try:
+        data = request.get_json() 
+        product_id = data.get("product_id") # retrieve the product id
+        quantity = data.get("quantity", 1) # retrieve the quantity of the item, with the fallback value of 1
+
+        # ensure inputs are valid
+        if not product_id:
+            return {"error": "Product ID is required"}, 400
+
+        # ensure product exists
+        product = Product.query.get(product_id)
+        if not product:
+            return {"error": "Product not found"}, 404
+
+        # ensure there is enough stock to meet the customer's order
+        if product.stock < quantity:
+            return {"error": "Insufficient stock"}, 400
+
+        # retrive a specific customer's cart
+        cart = Cart.query.filter_by(customer_id=customer_id).first()
+
+        # create a new cart if one doesn't exist already
+        if not cart:
+            cart = Cart(customer_id=customer_id)
+            database.session.add(cart)
+            database.session.commit()
+            database.session.refresh(cart)
+
+        # checks if items exist in the cart already
+        cart_item = CartItem.query.filter_by(
+            cart_id=cart.cart_id, product_id=product_id
+        ).first()
+
+        # update an existing cart item
+        if cart_item:
+            # check if the quantity in the cart can be fulfilled based on available stock
+            if cart_item.quantity + quantity > product.stock:
+                return {"error": "Insufficient stock! Cannot exceed available stock."}, 400
+            
+            # update quantity if already in cart
+            cart_item.quantity += quantity
+
+        else: # add a new cart cart item
+            cart_item = CartItem(
+                cart_id=cart.cart_id,
+                product_id=product_id,
+                quantity=quantity
+            )
+            database.session.add(cart_item)
+
+        database.session.commit()
+        
+        return {
+            "message": "Item added to cart successfully",
+            "cart_item": {
+                "product_id": product_id,
+                "product_name": product.product_name,
+                "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
+                "price": float(product.price),
+                "quantity": cart_item.quantity,
+                "image": f"/uploads/{product.image_url}",
+                "stock": product.stock
+            }
+        }, 200
+
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /cart POST:", e)
+        return {"error": str(e)}, 500
+    
+# allows users to update the quantity of an item in their cart    
+@app.route("/cart/customer/<int:customer_id>", methods=["PUT"])
+def update_cart_item(customer_id):
+    try:
+        data = request.get_json()
+        product_id = data.get("product_id") # retrieve the product id
+        quantity = data.get("quantity") # retrieve the quantity
+
+        # validates the product id and quantity
+        if not product_id or quantity is None:
+            return {"error": "Product ID and quantity are required"}, 400
+
+        if quantity < 0:
+            return {"error": "Quantity cannot be negative"}, 400
+
+        # equivalent to WHERE in raw sql, filtering for a specific customer id
+        cart = Cart.query.filter_by(customer_id=customer_id).first()
+
+        # checks if the cart exists
+        if not cart:
+            return {"error": "Cart not found"}, 404
+
+        # filters for a specific cart and product to update
+        cart_item = CartItem.query.filter_by(
+            cart_id=cart.cart_id, product_id=product_id
+        ).first()
+
+        # checks if the item exists in the cart
+        if not cart_item:
+            return {"error": "Item not found in cart"}, 404
+
+        # checks the stock if the quantity is increased
+        if quantity > cart_item.quantity:
+            product = Product.query.get(product_id)
+            if product.stock < quantity:
+                return {"error": "Insufficient stock"}, 400
+
+        # if quantity entered is less than or equal to 0, it is equivalent to removing the item from the cart
+        if quantity <= 0:
+            database.session.delete(cart_item)
+            message = "Item removed from cart"
+        else:
+            cart_item.quantity = quantity
+            message = "Cart updated successfully"
+
+        database.session.commit()
+        return {"message": message}, 200
+
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /cart PUT:", e)
+        return {"error": str(e)}, 500
+
+# allows customers to remove item from their cart
+@app.route("/cart/customer/<int:customer_id>", methods=["DELETE"])
+def remove_from_cart(customer_id):
+    try:
+        data = request.get_json()
+        product_id = data.get("product_id") # retrieves the product id
+
+        # verifies the product id
+        if not product_id:
+            return {"error": "Product ID is required"}, 400
+
+        # equivalent to WHERE in raw SQL, filtering for a specific customer id
+        cart = Cart.query.filter_by(customer_id=customer_id).first()
+
+        # checks if the cart exists
+        if not cart:
+            return {"error": "Cart not found"}, 404
+
+        # filters for a specific cart and product to delete
+        cart_item = CartItem.query.filter_by(
+            cart_id=cart.cart_id, product_id=product_id
+        ).first()
+
+        # checks if the item is in the cart
+        if not cart_item:
+            return {"error": "Item not found in cart"}, 404
+
+        database.session.delete(cart_item) # removes the item from the cart
+        database.session.commit()
+
+        return {"message": "Item removed from cart successfully"}, 200
+
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /cart DELETE:", e)
         return {"error": str(e)}, 500
     
 # retrieve a specific sellers orders
@@ -583,6 +760,7 @@ def get_seller_order_items(order_num, seller_id):
             Product.seller_id == seller_id
         ).all()
 
+        # validates order items
         if not order_items:
             return jsonify({"error": "Order not found or you don't have permission to view it"}), 404
 
