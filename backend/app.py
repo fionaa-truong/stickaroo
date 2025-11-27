@@ -495,6 +495,30 @@ def get_cart():
         print("ERROR IN /carts:", e)
         return {"error": str(e)}, 500
     
+@app.route("/cart-items")
+def get_cart_items():
+    try:
+        all_cart_items = CartItem.query.options(joinedload(CartItem.product).joinedload(Product.seller)).all()
+
+        cart_items = []
+
+        for cart_item in all_cart_items:
+            cart_items.append({
+                "cart_id": cart_item.cart_id,
+                "product_id": cart_item.product_id,
+                "price_per_item": cart_item.price_per_item,
+                "quantity": cart_item.quantity,
+                "seller_id": cart_item.product.seller_id,
+                "seller": f"{cart_item.product.seller.first_name} {cart_item.product.seller.last_name}",
+
+            })
+        return {"cart_items": cart_items}
+    except Exception as e:
+        print("ERROR IN /cart-items:", e)
+        return {"error": str(e)}, 500
+
+
+
 # get a specific customer's cart
 @app.route("/cart/customer/<int:customer_id>", methods=["GET"])
 def get_customer_cart(customer_id):
