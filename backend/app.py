@@ -268,7 +268,6 @@ def get_products():
 # sellers can only view and edit products that they created/sell
 @app.route("/products/seller/<int:seller_id>", methods=["GET"])
 def get_seller_products(seller_id):
-    # TODO: TEST AND COMMENT
     try:
         # equivalent to joining product and seller tables in raw SQL
         products = Product.query.options(joinedload(Product.seller)).filter(
@@ -277,6 +276,7 @@ def get_seller_products(seller_id):
 
         products_list = [] # initialize empty list to store product details
 
+        # iterate through all products and append their information to a dictionary
         for product in products:
             products_dict = {
                 "id": product.product_id,
@@ -288,8 +288,10 @@ def get_seller_products(seller_id):
                 "seller_name": f"{product.seller.first_name} {product.seller.last_name}",
             }
 
+            # append each product and their information to a list
             products_list.append(products_dict)
 
+        # return it as a JSON
         return jsonify({"products": products_list})
     
     except Exception as e:
@@ -488,7 +490,35 @@ def get_cart():
         print("ERROR IN /carts:", e)
         return {"error": str(e)}, 500
     
+@app.route("/cart/customer/<int:customer_id>", methods=["GET"])
+def get_customer_cart(customer_id):
+    try:
+        cart = Cart.query.filter_by(customer_id=customer_id).first()
+        
+        if not cart:
+            return {"items": []}
+            
+        cart_items = CartItem.query.filter_by(cart_id=cart.cart_id).options(
+            joinedload(CartItem.product).joinedload(Product.seller)
+        ).all()
+        
+        items_list = []
+        for item in cart_items:
+            items_list.append({
+                "product_id": item.product.product_id,
+                "product_name": item.product.product_name,
+                "seller_name": f"{item.product.seller.first_name} {item.product.seller.last_name}",
+                "price": float(item.product.price),
+                "quantity": item.quantity,
+                "image": f"/uploads/{item.product.image_url}",
+                "stock": item.product.stock
+            })
+        
+        return {"items": items_list}
 
+    except Exception as e:
+        print("ERROR IN /cart:", e)
+        return {"error": str(e)}, 500
     
 # retrieve a specific sellers orders
 @app.route("/orders/seller/<int:seller_id>", methods=["GET"])
