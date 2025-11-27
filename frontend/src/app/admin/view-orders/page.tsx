@@ -8,6 +8,7 @@ import DataTable from "../../../components/dataTable";
 export default function ViewOrders() {
   const columns = ["order_num", "order_date", "total", "status", "customer"];
 
+  // list of order objects
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {

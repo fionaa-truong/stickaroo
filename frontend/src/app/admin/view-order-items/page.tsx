@@ -6,14 +6,16 @@ import DataTable from "../../../components/dataTable";
 export default function ViewOrderItems() {
   const columns = ["product_ID", "seller_id", "seller", "item_price", "qty"];
 
-  // temp hard coded users
+  // List of all order item objects in database
   const [order_items, setOrderItems] = useState([]);
 
   useEffect(() => {
     async function fetchItems() {
       try {
+        // fetch from order-item endpoint in backend
         const res = await fetch("http://localhost:5001/order-items");
         const data = await res.json();
+        // update the order_items list
         setOrderItems(data.order_items);
       } catch (err) {
         console.error("Error fetching cart_items:", err);
