@@ -58,7 +58,6 @@ DROP TABLE IF EXISTS `cart_item`;
 CREATE TABLE `cart_item` (
   `cart_id` int(11) NOT NULL,
   `product_id` int(11) NOT NULL,
-  `price_per_item` decimal(6,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`cart_id`,`product_id`),
   KEY `product_id` (`product_id`),
@@ -77,15 +76,15 @@ set autocommit=0;
 
 INSERT INTO `cart_item` (cart_id, product_id, price_per_item, quantity) VALUES
 -- cart 1
-(1,1,4.99,2),
-(1,3,2.50,1),
+(1,1,2),
+(1,3,1),
 
 -- cart 2
-(2,4,9.75,1),
-(2,2,6.49,1),
+(2,4,1),
+(2,2,1),
 
 -- cart 3
-(3,5,7.25,3);
+(3,5,3);
 
 commit;
 /*!40000 ALTER TABLE `cart_item` ENABLE KEYS */;
@@ -139,7 +138,6 @@ DROP TABLE IF EXISTS `order_item`;
 CREATE TABLE `order_item` (
   `order_no` int(11) NOT NULL,
   `product_id` int(11) NOT NULL,
-  `item_price` decimal(10,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`order_no`,`product_id`),
   KEY `product_id` (`product_id`),
@@ -158,18 +156,18 @@ LOCK TABLES `order_item` WRITE;
 set autocommit=0;
 
 INSERT INTO order_item VALUES
-(1,1,4.99,2),
-(1,3,2.50,1),
+(1,1,2),
+(1,3,1),
 
-(2,4,9.75,1),
-(2,2,6.49,1),
+(2,4,1),
+(2,2,1),
 
-(3,5,7.25,3),
+(3,5,3),
 
-(4,1,4.99,1),
+(4,1,1),
 
-(5,4,9.75,1),
-(5,3,2.50,2);
+(5,4,1),
+(5,3,2);
 
 commit;
 /*!40000 ALTER TABLE `order_item` ENABLE KEYS */;

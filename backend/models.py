@@ -80,7 +80,6 @@ class CartItem(database.Model):
     
     cart_id = Column(Integer, ForeignKey('cart.cart_id'), primary_key=True)
     product_id = Column(Integer, ForeignKey('product.product_id'), primary_key=True)
-    price_per_item = Column(DECIMAL(6, 2), nullable=False)
     quantity = Column(Integer, nullable=False, default=1)
     
     # relationships
@@ -111,7 +110,6 @@ class OrderItem(database.Model):
     
     order_no = Column(Integer, ForeignKey('customer_order.order_no'), primary_key=True)
     product_id = Column(Integer, ForeignKey('product.product_id'), primary_key=True)
-    item_price = Column(DECIMAL(10, 2), nullable=False)
     quantity = Column(Integer, nullable=False, default=1)
     
     # relationships
