@@ -489,6 +489,30 @@ def get_cart():
         return {"error": str(e)}, 500
     
 
+# get/view orders from CustomerOrder table(admin)
+@app.route("/orders")
+def get_orders_admin():
+    try:
+        all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
+        orders_list = []
+
+        for order in all_orders:
+            orders_list.append({
+                "order_num": order.order_no,
+                "order_date": order.order_date,
+                "total": order.total_amount,
+                "status": order.status,
+                "customer_id": order.customer_id,
+                "customer_name": f"{order.customer.first_name} {order.customer.last_name}",
+            })
+        
+        return {"orders": orders_list}
+    except Exception as e:
+        print("ERROR IN /orders", e)
+        return {"error": str(e)}, 500
+        
+    
+
     
 # retrieve a specific sellers orders
 @app.route("/orders/seller/<int:seller_id>", methods=["GET"])
