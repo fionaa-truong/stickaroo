@@ -519,8 +519,6 @@ def get_cart_items():
         print("ERROR IN /cart-items:", e)
         return {"error": str(e)}, 500
 
-
-
 # get/view orders from CustomerOrder table(admin)
 @app.route("/orders")
 def get_orders_admin():
@@ -567,6 +565,7 @@ def get_order_items():
     except Exception as e:
         print("ERROR IN /cart-items:", e)
         return {"error": str(e)}, 500 
+    
 # get a specific customer's cart
 @app.route("/cart/customer/<int:customer_id>", methods=["GET"])
 def get_customer_cart(customer_id):
@@ -763,56 +762,10 @@ def remove_from_cart(customer_id):
         database.session.commit()
 
         return {"message": "Item removed from cart successfully"}, 200
-
-# get/view orders from CustomerOrder table(admin)
-@app.route("/orders")
-def get_orders_admin():
-    try:
-
-        # join Order, User
-        all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
-        orders_list = []
-
-        # create order objects that contain all data that needs to be displayed 
-        for order in all_orders:
-            orders_list.append({
-                "order_num": order.order_no,
-                "order_date": order.order_date,
-                "total": order.total_amount,
-                "status": order.status,
-                "customer_id": order.customer_id,
-                "customer_name": f"{order.customer.first_name} {order.customer.last_name}",
-            })
-        
-        return {"orders": orders_list}
     except Exception as e:
         database.session.rollback()
         print("ERROR IN /cart DELETE:", e)
         return {"error": str(e)}, 500
-        
-# view all order items that exist in database (admin)
-@app.route("/order-items")
-def get_order_items():
-    try:
-        # join OrderItem, Product, User
-        all_order_items = OrderItem.query.options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
-        order_items = []
-
-        # get all data that needs to be displayed in table
-        for order_item in all_order_items:
-            order_items.append({
-                "product_ID": order_item.product_id,
-                "item_price": order_item.item_price,
-                "qty": order_item.quantity,
-                "seller_id": order_item.product.seller_id,
-                "seller": f"{order_item.product.seller.first_name} {order_item.product.seller.last_name}",
-
-            })
-        return {"order_items": order_items}
-    except Exception as e:
-        print("ERROR IN /cart-items:", e)
-        return {"error": str(e)}, 500 
-
     
 # retrieve a specific sellers orders
 @app.route("/orders/seller/<int:seller_id>", methods=["GET"])
@@ -955,9 +908,6 @@ def get_customer_orders(customer_id):
             # only take orders that are for the specifc customer
             CustomerOrder.customer_id == customer_id
         ).distinct().all()
-    
-
-
 
         orders_list = [] # initialize list to store order
 
@@ -979,8 +929,6 @@ def get_customer_orders(customer_id):
     except Exception as e:
         print(f"ERROR IN /orders/seller: {e}")
         return {"error": str(e)}, 500
-
-
 
 # temporary replace this with something else
 @app.route("/", methods=['POST', 'GET'])
