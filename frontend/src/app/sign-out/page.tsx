@@ -8,7 +8,7 @@ export default function SignOut() {
         src="/overlay.svg"
         alt="overlay"
         fill
-        className="absolute z-0 mt-24 object-cover"
+        className="absolute z-0 mt-20 object-cover"
       />
       <div className="z-10 flex w-2/3 max-w-xl flex-col items-center justify-center gap-6 rounded-3xl bg-warm-white p-20 drop-shadow-lg">
         <h1 className="text-center text-4xl font-extrabold text-mauve">

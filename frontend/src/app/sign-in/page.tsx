@@ -58,7 +58,7 @@ export default function SignIn() {
           src="/overlay.svg"
           alt="overlay"
           fill
-          className="absolute z-0 mt-24 object-cover opacity-50"
+          className="absolute z-0 mt-20 object-cover opacity-50"
         />
         <h1 className="mb-4 text-center text-5xl font-extrabold drop-shadow-md">
           Welcome Back!
