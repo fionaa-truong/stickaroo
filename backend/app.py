@@ -764,18 +764,41 @@ def remove_from_cart(customer_id):
 
         return {"message": "Item removed from cart successfully"}, 200
 
+# get/view orders from CustomerOrder table(admin)
+@app.route("/orders")
+def get_orders_admin():
+    try:
+
+        # join Order, User
+        all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
+        orders_list = []
+
+        # create order objects that contain all data that needs to be displayed 
+        for order in all_orders:
+            orders_list.append({
+                "order_num": order.order_no,
+                "order_date": order.order_date,
+                "total": order.total_amount,
+                "status": order.status,
+                "customer_id": order.customer_id,
+                "customer_name": f"{order.customer.first_name} {order.customer.last_name}",
+            })
+        
+        return {"orders": orders_list}
     except Exception as e:
         database.session.rollback()
         print("ERROR IN /cart DELETE:", e)
         return {"error": str(e)}, 500
         
-
+# view all order items that exist in database (admin)
 @app.route("/order-items")
 def get_order_items():
     try:
+        # join OrderItem, Product, User
         all_order_items = OrderItem.query.options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
         order_items = []
 
+        # get all data that needs to be displayed in table
         for order_item in all_order_items:
             order_items.append({
                 "product_ID": order_item.product_id,
