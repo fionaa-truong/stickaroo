@@ -17,8 +17,6 @@ export default function ViewOrders() {
   ];
   const router = useRouter();
   const { user } = useAuth();
-  const router = useRouter();
-  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
