@@ -881,8 +881,6 @@ def update_order_status(order_num):
         print(f"ERROR IN update_order_status: {e}")
         return {"error": str(e)}, 500
 
-
-
 # retrieve orders from a specific customer
 @app.route("/orders/customer/<int:customer_id>", methods=["GET"])
 def get_customer_orders(customer_id):
