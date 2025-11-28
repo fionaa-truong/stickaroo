@@ -12,10 +12,16 @@ export default function DefaultNavbar() {
       </Link>
 
       <div className="ml-auto flex items-center gap-12">
-        <Link href="/sign-in" className="text-xl font-bold text-lilac">
+        <Link
+          href="/sign-in"
+          className="text-xl font-bold text-lilac hover:scale-105"
+        >
           Sign In
         </Link>
-        <Link href="/sign-up" className="text-xl font-bold text-lilac">
+        <Link
+          href="/sign-up"
+          className="text-xl font-bold text-lilac hover:scale-105"
+        >
           Create an Account
         </Link>
       </div>
