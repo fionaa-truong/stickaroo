@@ -22,6 +22,7 @@ export default function CustomerStickerInfo({
   image_url,
   stock,
 }: customerStickerInfoProps) {
+  // initialize variables
   const { user } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
@@ -59,6 +60,7 @@ export default function CustomerStickerInfo({
     setIsModalOpen(false);
   };
 
+  // add product to cart
   const handleAddToCart = async () => {
     // notifies the user if the product cannot be added to cart due to insufficient stock
     if (stock === 0) {
@@ -72,7 +74,7 @@ export default function CustomerStickerInfo({
       return;
     }
 
-    setIsAdding(true);
+    setIsAdding(true); // adds the product to cart
 
     // connect to the backend to add the cart and cart items to the database
     try {
@@ -112,6 +114,7 @@ export default function CustomerStickerInfo({
     <div className="flex flex-col gap-2">
       <StickerCard stickerName={product_name} stickerUrl={image_url} />
 
+      {/* Product details */}
       <div className="flex flex-row justify-between px-2">
         <div className="flex flex-col">
           <p className="text-lg text-rose">{product_name}</p>
@@ -124,6 +127,7 @@ export default function CustomerStickerInfo({
           </p>
         </div>
 
+        {/* Cart button, which is disabled when a product is being added to the cart, user is not logged in, or product is out of stock */}
         <button
           onClick={handleAddToCart}
           disabled={isAdding || stock === 0 || !user}

@@ -15,6 +15,7 @@ export default function NewProduct() {
   const [stock, setStock] = useState<number>(1);
   const modalRef = useRef<HTMLDivElement>(null);
 
+  // dynamically retrieve the seller id
   const { user } = useAuth();
   const sellerId = user?.user_id;
 
@@ -41,8 +42,11 @@ export default function NewProduct() {
   // upload images to the database
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
+    // exits if no file
     if (!file) return;
 
+    // invalid image format
     if (!file.type.startsWith("image/")) {
       setFormErrors((errors) => [
         ...errors,
@@ -51,11 +55,12 @@ export default function NewProduct() {
       return;
     }
 
-    setSelectedFile(file);
+    setSelectedFile(file); // stores the file
 
     const url = URL.createObjectURL(file);
-    setImagePreview(url);
+    setImagePreview(url); // stores the image preview location
 
+    // error message
     setFormErrors((errors) =>
       errors.filter((error) => error !== "Product image is required!")
     );
@@ -65,6 +70,7 @@ export default function NewProduct() {
   const validateForm = () => {
     const errors: string[] = [];
 
+    // invalid entries and corresponding error messages
     if (!name.trim()) errors.push("Product name is required!");
     if (price <= 0) errors.push("Price must be greater than 0!");
     if (stock < 0) errors.push("Stock cannot be negative!");
@@ -77,8 +83,9 @@ export default function NewProduct() {
     return errors.length === 0;
   };
 
-  // clears the form when cancelling the ability to add a new product
+  // clears the form when cancelling
   const handleCancel = () => {
+    // restores inital states
     setName("");
     setPrice(0);
     setStock(1);
@@ -86,7 +93,7 @@ export default function NewProduct() {
     setSelectedFile(null);
     setFormErrors([]);
 
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
+    if (imagePreview) URL.revokeObjectURL(imagePreview); // removes the image preview
   };
 
   // sends information to backend via save button
@@ -97,14 +104,16 @@ export default function NewProduct() {
     console.log("Save button clicked!");
     console.log("Selected file:", selectedFile);
 
+    // failed to validate entries
     if (!validateForm()) {
       console.log("Form validation failed");
       return;
     }
 
+    // fialed to validate the file
     if (!selectedFile) {
-      console.log("ERROR: No file found after validation passed!");
-      setFormErrors(["File upload error - please try again"]);
+      console.log("No file found after validation passed!");
+      setFormErrors(["File upload error. Please try again"]);
       return;
     }
 
@@ -144,6 +153,7 @@ export default function NewProduct() {
     setIsModalOpen(false);
   };
 
+  // user not logged in
   if (!user) {
     <div className="flex flex-col items-center justify-center">
       <h1 className="mt-5 text-2xl text-red-600">
@@ -152,20 +162,11 @@ export default function NewProduct() {
     </div>;
   }
 
-  if (user.user_type !== "SELLER") {
-    return (
-      <div className="flex flex-col items-center justify-center">
-        <h1 className="mt-5 text-2xl text-red-600">
-          You must be a seller to access this page...
-        </h1>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col items-center justify-center gap-5">
       <h1 className="my-5 text-3xl text-magenta">Fill in product details</h1>
 
+      {/* Use a form to store product details */}
       <form onSubmit={handleSave} className="flex flex-row gap-10">
         {/* Display/import image image */}
         <div className="flex flex-col items-center gap-3">

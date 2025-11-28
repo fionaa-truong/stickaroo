@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "../../../components/AuthContext";
 
 export default function ViewOrders() {
+  // initialize variables
   const columns = [
     "order_num",
     "order_date",
@@ -26,13 +27,15 @@ export default function ViewOrders() {
   const [selectedDate, setSelectedDate] = useState("allDates");
   const [selectedSort, setSelectedSort] = useState("ascID");
 
+  // dynamically retrieve the seller id
   const sellerId = user?.user_id;
 
   // retrieves orders from the backend
+  // refetch when seller id changes
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        if (!sellerId) return;
+        if (!sellerId) return; // early return if not seller
 
         setLoading(true);
         setError("");
@@ -200,22 +203,13 @@ export default function ViewOrders() {
     );
   }
 
+  // user is not logged in
   if (!user) {
     <div className="flex flex-col items-center justify-center">
       <h1 className="mt-5 text-2xl text-red-600">
         Please log in to view your orders!
       </h1>
     </div>;
-  }
-
-  if (user.user_type !== "SELLER") {
-    return (
-      <div className="flex flex-col items-center justify-center">
-        <h1 className="mt-5 text-2xl text-red-600">
-          You must be a seller to access this page...
-        </h1>
-      </div>
-    );
   }
 
   return (

@@ -1,10 +1,6 @@
 "use client";
-import Link from "next/link";
 import CustomerStickerInfo from "../components/customerStickerInfo";
 import { useEffect, useState } from "react";
-import { useAuth } from "../components/AuthContext";
-import { useRouter } from "next/navigation";
-// temp landing page
 interface Product {
   id: number;
   name: string;
@@ -15,9 +11,9 @@ interface Product {
   seller_id: number;
 }
 
+// TODO: REPLACE THIS WITH SIGN IN
+// already copied and pasted in
 export default function Home() {
-  const { logout } = useAuth();
-  const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -114,39 +110,6 @@ export default function Home() {
           />
         ))}
       </div>
-
-      {/* TEMP navigation*/}
-      <Link href="/sign-up">sign up</Link>
-      <Link href="/sign-in">sign in</Link>
-      <Link href="/account">account</Link>
-      <button
-        onClick={() => {
-          logout();
-          router.push("/sign-in");
-        }}
-      >
-        Logout
-      </button>
-
-      <h1 className="text-2xl text-red-500">ADMIN</h1>
-      <Link href="/admin/view-users">view users</Link>
-      <Link href="/admin/view-orders">view orders</Link>
-      <Link href="/admin/view-order-items">view order items</Link>
-      <Link href="/admin/view-carts">view carts</Link>
-      <Link href="/admin/view-cart-items">view cart items</Link>
-
-      <h1 className="text-2xl text-red-500">CUSTOMER</h1>
-      <Link href="/cart">view user cart</Link>
-      <Link href="/checkout">checkout</Link>
-      <Link href="/order-list">view order list</Link>
-      <Link href="/order">view order</Link>
-
-      <h1 className="text-2xl text-red-500">SELLER</h1>
-      <Link href="/seller/view-orders">view orders</Link>
-      <Link href="/seller/view-order-items">view order items</Link>
-      <Link href="/seller/dashboard" className="mb-20">
-        dashboard
-      </Link>
     </div>
   );
 }
