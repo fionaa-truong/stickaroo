@@ -74,7 +74,7 @@ LOCK TABLES `cart_item` WRITE;
 /*!40000 ALTER TABLE `cart_item` DISABLE KEYS */;
 set autocommit=0;
 
-INSERT INTO `cart_item` (cart_id, product_id, price_per_item, quantity) VALUES
+INSERT INTO `cart_item` (cart_id, product_id, quantity) VALUES
 -- cart 1
 (1,1,2),
 (1,3,1),

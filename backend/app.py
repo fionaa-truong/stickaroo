@@ -509,7 +509,6 @@ def get_cart_items():
             cart_items.append({
                 "cart_id": cart_item.cart_id,
                 "product_id": cart_item.product_id,
-                "price_per_item": cart_item.price_per_item,
                 "quantity": cart_item.quantity,
                 "seller_id": cart_item.product.seller_id,
                 "seller": f"{cart_item.product.seller.first_name} {cart_item.product.seller.last_name}",
@@ -559,7 +558,6 @@ def get_order_items():
         for order_item in all_order_items:
             order_items.append({
                 "product_ID": order_item.product_id,
-                "item_price": order_item.item_price,
                 "qty": order_item.quantity,
                 "seller_id": order_item.product.seller_id,
                 "seller": f"{order_item.product.seller.first_name} {order_item.product.seller.last_name}",
@@ -824,7 +822,6 @@ def get_seller_order_items(order_num, seller_id):
         order_items = database.session.query(
             # equivalent to `SELECT product_ID, qty` in raw sql
             OrderItem.product_id.label('product_ID'),
-            OrderItem.item_price,
             OrderItem.quantity.label('qty'),
             Product.product_name
         ).join(
@@ -844,7 +841,6 @@ def get_seller_order_items(order_num, seller_id):
         for item in order_items:
             items_list.append({
                 "product_ID": item.product_ID,
-                "item_price": float(item.item_price) if item.item_price else 0.0,
                 "qty": item.qty,
                 "product_name": item.product_name
             })
