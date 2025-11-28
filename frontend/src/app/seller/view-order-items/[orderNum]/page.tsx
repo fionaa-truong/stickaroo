@@ -42,9 +42,9 @@ export default function ViewOrderItems() {
           throw new Error(errorData.error || "Failed to fetch order items");
         }
 
-        const data = await res.json();
+        const data = await res.json(); // retrieves the data
         console.log("Order items data received:", data);
-        setOrderItems(data.order_items); // saves retrieve data from backend in the variable
+        setOrderItems(data.order_items); // saves retrieved data from backend in the variable
       } catch (err) {
         setError(err.message || "Failed to load order items");
         console.error("Error fetching order items:", err);
@@ -54,6 +54,7 @@ export default function ViewOrderItems() {
     };
 
     // only retrieves order items if the order number and seller id are valid (the order exists under the seller)
+    // refetches when seller ID or order number changes
     if (orderNum && sellerId) {
       fetchOrderItems();
     } else {
@@ -66,6 +67,7 @@ export default function ViewOrderItems() {
   const filteredOrderItems = useMemo(() => {
     let filtered = orderItems;
 
+    // filter by specified product ID
     if (selectedProductID !== "allProductIDs") {
       filtered = filtered.filter(
         (item) => item.product_ID.toString() === selectedProductID
@@ -119,6 +121,7 @@ export default function ViewOrderItems() {
         </h1>
         <div className="text-center text-lg text-red-600">{error}</div>
         <div className="flex justify-center">
+          {/* Return to previous screen that lists all orders */}
           <button
             onClick={() => router.back()}
             className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"
@@ -158,6 +161,7 @@ export default function ViewOrderItems() {
             onChange={(e) => setSelectedProductID(e.target.value)}
           >
             <option value="allProductIDs">All Product IDs</option>
+            {/* Dynamically retrieve the product ID's */}
             {productIDs.map((id) => (
               <option key={id} value={id.toString()}>
                 {id}

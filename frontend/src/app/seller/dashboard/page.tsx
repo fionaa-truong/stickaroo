@@ -4,7 +4,7 @@ import { useState } from "react";
 import EditProducts from "../../../components/seller/editProducts";
 import NewProduct from "../../../components/seller/newProduct";
 
-export default function Dashboard() {
+export default function SellerDashboard() {
   const [selectedAction, setSelectedAction] = useState("edit");
 
   return (

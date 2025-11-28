@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "../AuthContext";
 
+// TODO: reroute to customer dashboard once changed
+// enables customers to quickly navigate between their cart, orders, account, and sign out
 export default function CustomerNavbar() {
   const { logout } = useAuth();
 
@@ -14,6 +16,7 @@ export default function CustomerNavbar() {
         Stickaroo
       </Link>
       <div className="ml-auto flex items-center gap-8">
+        {/* Orders */}
         <Link href="order-list">
           <Image
             src="/icons/orders.svg"
@@ -24,6 +27,7 @@ export default function CustomerNavbar() {
           />
         </Link>
 
+        {/* Cart */}
         <Link href="/cart">
           <Image
             src="/icons/shopping_cart.svg"
@@ -34,6 +38,7 @@ export default function CustomerNavbar() {
           />
         </Link>
 
+        {/* Account */}
         <Link href="/account">
           <Image
             src="/icons/person.svg"
@@ -44,6 +49,7 @@ export default function CustomerNavbar() {
           />
         </Link>
 
+        {/* Logout */}
         <Link
           href="/sign-out"
           onClick={() => {

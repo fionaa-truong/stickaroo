@@ -25,6 +25,7 @@ export default function SellerStickerInfo({
   onEdit,
   onDelete,
 }: sellerStickerInfoProps) {
+  // initialize variables
   const modalRef = useRef<HTMLDivElement>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editedName, setEditedName] = useState(productName);
@@ -67,6 +68,7 @@ export default function SellerStickerInfo({
   const validateForm = () => {
     const errors: string[] = [];
 
+    // invalid entries and corresponding error messages
     if (!editedName.trim()) errors.push("Product name is required!");
     if (editedPrice <= 0) errors.push("Price must be greater than 0!");
     if (editedStock < 0) errors.push("Stock cannot be negative!");
@@ -78,17 +80,22 @@ export default function SellerStickerInfo({
   };
 
   const handleSave = () => {
+    // validates the form
     if (!validateForm()) {
       return;
     }
 
+    // makes any modifications
     if (onEdit) {
       onEdit(editedName, editedPrice, editedStock);
     }
+
+    // closes the pop up
     setIsModalOpen(false);
   };
 
   const handleDelete = async () => {
+    // confirmation that user wants to delete the product
     if (
       !window.confirm(
         `Are you sure you want to delete "${productName}"? This action cannot be undone.`
@@ -99,6 +106,7 @@ export default function SellerStickerInfo({
 
     setIsDeleting(true);
 
+    // connect to the backend to delete the product
     try {
       const res = await fetch(`http://localhost:5001/products/${productId}`, {
         method: "DELETE",
@@ -106,6 +114,7 @@ export default function SellerStickerInfo({
         body: JSON.stringify({ sellerId: sellerId }),
       });
 
+      // error connecting to backend
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData.error || "Failed to delete product");
@@ -114,6 +123,7 @@ export default function SellerStickerInfo({
       const result = await res.json();
       console.log("Product deleted successfully:", result);
 
+      // deletes the product
       if (onDelete) {
         onDelete(productId);
       }
@@ -133,6 +143,7 @@ export default function SellerStickerInfo({
   return (
     <>
       <div className="flex flex-col gap-2">
+        {/* Display product details with an edit icon on the image */}
         <div className="relative w-fit">
           <StickerCard stickerName={productName} stickerUrl={imageUrl} />
           <Image
@@ -141,6 +152,7 @@ export default function SellerStickerInfo({
             width={20}
             height={20}
             className="absolute right-2 top-2 cursor-pointer transition hover:scale-110"
+            // opens the pop up to edit product details
             onClick={() => setIsModalOpen(true)}
           />
         </div>
@@ -154,6 +166,7 @@ export default function SellerStickerInfo({
         </div>
       </div>
 
+      {/* Display pop up */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div
@@ -161,6 +174,7 @@ export default function SellerStickerInfo({
             className="flex w-[500px] gap-5 rounded-xl bg-white p-6 shadow-xl"
           >
             <div className="flex items-center">
+              {/* Display image, which cannot be changed */}
               <img
                 src={imageUrl}
                 alt="Sticker preview"
@@ -169,6 +183,8 @@ export default function SellerStickerInfo({
                 className="pointer-events-none rounded-lg"
               />
             </div>
+
+            {/* Editable product fields with error checking */}
             <div className="flex w-full flex-col gap-3">
               <h2 className="text-2xl font-semibold text-magenta">
                 Edit Product
@@ -250,6 +266,7 @@ export default function SellerStickerInfo({
               </label>
 
               <div className="mt-3 flex justify-between">
+                {/* Delete button */}
                 <button
                   onClick={handleDelete}
                   disabled={isDeleting}
@@ -261,6 +278,8 @@ export default function SellerStickerInfo({
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </button>
+
+                {/* Cancel button */}
                 <div className="flex justify-end gap-3">
                   <button
                     onClick={() => setIsModalOpen(false)}
@@ -268,6 +287,8 @@ export default function SellerStickerInfo({
                   >
                     Cancel
                   </button>
+
+                  {/* Save button */}
                   <button
                     onClick={handleSave}
                     className="rounded-md bg-lilac px-4 py-1 text-sm text-white drop-shadow-md hover:bg-lilac/70"
