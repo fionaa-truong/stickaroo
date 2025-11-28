@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useAuth } from "../../components/AuthContext";
+import Link from "next/link";
 
 type CartItem = {
   product_id: number;
@@ -11,7 +12,7 @@ type CartItem = {
   stock: number;
   price: number;
   quantity: number;
-  image_url: string;
+  image: string;
 };
 
 export default function Cart() {
@@ -69,8 +70,6 @@ export default function Cart() {
     // handles the retrieval of the product from local storage based on the url
     if (imageUrl.startsWith("/uploads/")) {
       return `http://localhost:5001${imageUrl}`;
-    } else if (imageUrl.startsWith("http")) {
-      return imageUrl;
     } else {
       return `http://localhost:5001/uploads/${imageUrl}`;
     }
@@ -118,6 +117,11 @@ export default function Cart() {
     if (newQuantity < 1 || !user) return;
 
     const item = items[index];
+
+    if (newQuantity > item.stock) {
+      showModal(`Cannot add more than the available stock of ${item.stock}`);
+      return;
+    }
 
     // attempts to retrieve the customer's cart
     try {
@@ -191,10 +195,51 @@ export default function Cart() {
     }
   };
 
-  const handleCheckout = () => {
-    // TODO: implement feature
-    // update stock quantity
-    // add to order
+  const handleCheckout = async () => {
+    // user must be logged in and there must be items in the cart in order to checkout
+    if (!user || items.length === 0) return;
+
+    console.log("Checkout items:", items);
+    console.log("Checkout payload:", {
+      items: items.map((item) => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        price: item.price,
+      })),
+    });
+
+    try {
+      const response = await fetch(
+        `http://localhost:5001/api/checkout/${user.user_id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            items: items.map((item) => ({
+              product_id: item.product_id,
+              quantity: item.quantity,
+              price: item.price,
+            })),
+          }),
+        }
+      );
+
+      const data = await response.json();
+      console.log("Checkout response:", data); // Debug response
+
+      if (response.ok) {
+        showModal("Checkout successful! Order has been placed.");
+        // Clear the cart after successful checkout
+        setItems([]);
+      } else {
+        showModal(data.error || "Checkout failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error during checkout:", error);
+      showModal("Error checking out items. Please try again.");
+    }
   };
 
   if (loading) {
@@ -224,10 +269,15 @@ export default function Cart() {
             </div>
           ) : items.length === 0 ? (
             <div className="-mt-6 text-center text-xl text-red-600">
-              Your cart is empty!
+              Your cart is empty. Add items to your cart{" "}
+              <Link href="/dashboard" className="font-semibold underline">
+                here
+              </Link>
+              !
             </div>
           ) : (
             // map through each product to display its details
+
             items.map((item, i) => (
               <div
                 key={item.product_id}
@@ -235,11 +285,9 @@ export default function Cart() {
               >
                 <div className="flex gap-4">
                   <div className="relative h-28 w-28">
-                    <Image
-                      src={getImageUrl(item.image_url)}
+                    <img
+                      src={getImageUrl(item.image)}
                       alt={item.product_name}
-                      fill
-                      className="object-contain"
                     />
                   </div>
 
@@ -298,14 +346,16 @@ export default function Cart() {
               Total: ${total.toFixed(2)}
             </div>
 
-            <button className="w-32 rounded-xl border-2 border-grape-jelly bg-lavender py-2 text-center text-[16px] font-semibold text-grape-jelly drop-shadow-md hover:bg-mauve hover:text-white">
+            <button
+              onClick={handleCheckout}
+              className="mb-10 w-32 rounded-xl border-2 border-grape-jelly bg-lavender py-2 text-center text-[16px] font-semibold text-grape-jelly drop-shadow-md hover:bg-mauve hover:text-white"
+            >
               Checkout →
             </button>
           </div>
         </div>
       )}
 
-      {/* Pop up to display success/failure */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div

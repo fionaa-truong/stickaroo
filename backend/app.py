@@ -567,6 +567,7 @@ def get_order_items():
     except Exception as e:
         print("ERROR IN /cart-items:", e)
         return {"error": str(e)}, 500 
+    
 # get a specific customer's cart
 @app.route("/cart/customer/<int:customer_id>", methods=["GET"])
 def get_customer_cart(customer_id):
@@ -928,8 +929,6 @@ def update_order_status(order_num):
         print(f"ERROR IN update_order_status: {e}")
         return {"error": str(e)}, 500
 
-
-
 # retrieve orders from a specific customer
 @app.route("/orders/customer/<int:customer_id>", methods=["GET"])
 def get_customer_orders(customer_id):
@@ -955,9 +954,6 @@ def get_customer_orders(customer_id):
             # only take orders that are for the specifc customer
             CustomerOrder.customer_id == customer_id
         ).distinct().all()
-    
-
-
 
         orders_list = [] # initialize list to store order
 
@@ -979,8 +975,101 @@ def get_customer_orders(customer_id):
     except Exception as e:
         print(f"ERROR IN /orders/seller: {e}")
         return {"error": str(e)}, 500
+    
+# allows customer's to checkout products in their cart    
+@app.route("/api/checkout/<int:customer_id>", methods=["POST"])
+def checkout(customer_id):
+    try:
+        data = request.get_json()
+        items = data.get("items", []) # retrieve items, defaulting to an empty array
 
+        # checks for items in the cart
+        if not items:
+            return {"error": "No items in cart"}, 400
 
+        # retrieves the customer from the database
+        customer = User.query.get(customer_id)
+
+        # checks if the customer exists
+        if not customer:
+            return {"error": "Customer not found"}, 404
+
+        total_amount = 0
+        order_items = []
+        
+        # itereate through each item to retrieve its details
+        for item in items:
+            product_id = item.get("product_id")
+            quantity = item.get("quantity")
+            price = item.get("price")
+            
+            # retrieves the specific product
+            product = Product.query.get(product_id)
+
+            # checks if the product exists
+            if not product:
+                return {"error": f"Product {product_id} not found"}, 404
+            
+            # checks if the stocks is sufficient
+            if product.stock < quantity:
+                return {"error": f"Insufficient stock for {product.product_name}. Available: {product.stock}, Requested: {quantity}"}, 400
+            
+            total_amount += price * quantity
+
+            order_items.append({
+                "product": product,
+                "quantity": quantity,
+                "price": price
+            })
+
+        # create new order under the customer's id and set the status to ordered
+        new_order = CustomerOrder(
+            customer_id=customer_id,
+            total_amount=total_amount,
+            status="ordered"
+        )
+
+        # add the new order
+        database.session.add(new_order)
+        database.session.commit()
+        database.session.refresh(new_order)
+
+        # iterate through each order item to populate in the database
+        for item_data in order_items:
+            product = item_data["product"]
+            quantity = item_data["quantity"]
+            price = item_data["price"]
+            
+            # create order item
+            order_item = OrderItem(
+                order_no=new_order.order_no,
+                product_id=product.product_id,
+                quantity=quantity
+            )
+
+            database.session.add(order_item)
+            
+            # update product stock
+            product.stock -= quantity
+
+        # clear the customer's cart
+        cart = Cart.query.filter_by(customer_id=customer_id).first()
+        if cart:
+            CartItem.query.filter_by(cart_id=cart.cart_id).delete()
+
+        database.session.commit()
+
+        return {
+            "message": "Checkout successful",
+            "order_no": new_order.order_no,
+            "total_amount": float(total_amount),
+            "status": new_order.status
+        }, 200
+
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /checkout:", e)
+        return {"error": str(e)}, 500
 
 # temporary replace this with something else
 @app.route("/", methods=['POST', 'GET'])
