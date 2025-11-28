@@ -8,6 +8,7 @@ export default function StickerCard({
   stickerUrl,
 }: stickerCardProps) {
   return (
+    // Displays each sticker design on a uniform card
     <div className="relative h-56 w-48 rounded-2xl bg-baby-pink shadow-md shadow-cherry-blossom">
       <img
         src={stickerUrl}
