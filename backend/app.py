@@ -886,6 +886,59 @@ def update_order_status(order_num):
         return {"error": str(e)}, 500
 
 
+
+# retrieve orders from a specific customer
+@app.route("/orders/customer/<int:customer_id>", methods=["GET"])
+def get_customer_orders(customer_id):
+    try:
+        # does a query by selecting specific fields, joining tables, filtering certain conditions, and only displaying distinct rows
+        orders = database.session.query(
+            # equivalent to `SELECT order_num, total` in raw sql
+            CustomerOrder.order_no.label('order_num'), 
+            CustomerOrder.order_date,
+            CustomerOrder.total_amount.label('total'), 
+            CustomerOrder.status,
+            CustomerOrder.customer_id,
+            Product.seller_id,
+            User.first_name,
+            User.last_name
+        ).join(
+            OrderItem, CustomerOrder.order_no == OrderItem.order_no
+        ).join(
+            Product, OrderItem.product_id == Product.product_id
+        ).join(
+            User, Product.seller_id == User.user_id
+        ).filter(
+            # only take orders that are for the specifc customer
+            CustomerOrder.customer_id == customer_id
+        ).distinct().all()
+    
+
+
+
+        orders_list = [] # initialize list to store order
+
+        # iterate through each order to retrieve its information
+        for order in orders:
+            seller_name = f"{order.first_name} {order.last_name}"
+            orders_list.append({
+                "order_num": order.order_num,
+                "order_date": order.order_date.isoformat() if order.order_date else None,
+                "total": float(order.total) if order.total else 0.0,
+                "status": order.status,
+                "seller_id": order.seller_id,
+                "seller_name": seller_name
+            })
+
+        # return it as a JSON
+        return jsonify({"orders": orders_list})
+
+    except Exception as e:
+        print(f"ERROR IN /orders/seller: {e}")
+        return {"error": str(e)}, 500
+
+
+
 # temporary replace this with something else
 @app.route("/", methods=['POST', 'GET'])
 def index():
