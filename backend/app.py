@@ -484,7 +484,7 @@ def get_cart():
         for cart in all_carts:
             # create a dictionary with cart info for each row
             cart_list.append({
-                "cart_id": cart.cart_id,
+                "cart_ID": cart.cart_id,
                 "customer_id": cart.customer_id,
                 "customer_name": f"{cart.customer.first_name} {cart.customer.last_name}",
             })

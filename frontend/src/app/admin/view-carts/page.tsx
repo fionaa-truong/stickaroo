@@ -5,7 +5,7 @@ import DataTable from "../../../components/dataTable";
 
 // TODO: LINK WITH CART ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
 export default function ViewCart() {
-  const columns = ["cart_id", "customer", "total_items"];
+  const columns = ["cart_ID", "customer", "total_items"];
 
   // users = list of each user data entry
   const [carts, setCarts] = useState([]);
@@ -36,7 +36,7 @@ export default function ViewCart() {
 
     if (selectedCustomer !== "allCustomers") {
       filtered = filtered.filter(
-        (cart) => cart.customer_id.toString() === selectedCustomer
+        (cart) => cart.customer_ID.toString() === selectedCustomer
       );
     }
 
