@@ -1,54 +1,69 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../components/dataTable";
+import { useAuth } from "../../components/AuthContext";
 
 export default function OrderList() {
   const columns = ["order_num", "order_date", "total", "status", "seller"];
 
-  // temp hard coded users
-  const orders = [
-    {
-      order_num: 1001,
-      order_date: "2025-11-16",
-      total: "$156.99",
-      status: "delivered",
-      seller_id: 3,
-      seller_name: "Alice Eve",
-    },
-    {
-      order_num: 1002,
-      order_date: "2025-11-16",
-      total: "$89.5",
-      status: "shipped",
-      seller_id: 3,
-      seller_name: "Alice Eve",
-    },
-    {
-      order_num: 1003,
-      order_date: "2025-09-17",
-      total: "$234.75",
-      status: "ordered",
-      seller_id: 5,
-      seller_name: "Diana Prince",
-    },
-    {
-      order_num: 1004,
-      order_date: "2025-12-18",
-      total: "$67.25",
-      status: "delivered",
-      seller_id: 7,
-      seller_name: "Bruce Wayne",
-    },
-    {
-      order_num: 1005,
-      order_date: "2025-10-19",
-      total: "$189.99",
-      status: "shipped",
-      seller_id: 3,
-      seller_name: "Alice Eve",
-    },
-  ];
+  const { user } = useAuth();
+
+  // let customerID;
+
+  // if (user.user_type === "CUSTOMER") {
+  //   customerID = user.user_id;
+  // }
+  const customerID = 3;
+
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // retrieves orders from the backend
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        // retrieve corresponding backend order url to the current seller
+        const url = `http://localhost:5001/orders/customer/${customerID}`;
+        console.log("Fetching from URL:", url);
+
+        // wait for the retrieval of the backend url
+        const res = await fetch(url);
+
+        // debug prints for when fetch fails
+        if (!res.ok) {
+          let errMessage = `HTTP error! status: ${res.status}`;
+
+          try {
+            const errData = await res.json();
+            errMessage = errData.error || errMessage;
+            console.log("Error response data:", errData);
+          } catch (parseErr) {
+            console.log("Could not parse error response:", parseErr);
+          }
+
+          throw new Error(errMessage);
+        }
+
+        const data = await res.json();
+        console.log("Success! Data received:", data);
+
+        // saves retrieve data from backend in the variable
+        setOrders(data.orders || []);
+      } catch (err) {
+        setError("Failed to load orders!");
+        console.error("Error fetching orders:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, [customerID]);
 
   // set default states for Seller, status, date, and sorting mechanism
   const [selectedSeller, setSelectedSeller] = useState("allSellers");
