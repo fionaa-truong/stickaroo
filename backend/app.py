@@ -509,7 +509,6 @@ def get_cart_items():
             cart_items.append({
                 "cart_id": cart_item.cart_id,
                 "product_id": cart_item.product_id,
-                "price_per_item": cart_item.price_per_item,
                 "quantity": cart_item.quantity,
                 "seller_id": cart_item.product.seller_id,
                 "seller": f"{cart_item.product.seller.first_name} {cart_item.product.seller.last_name}",
@@ -522,6 +521,52 @@ def get_cart_items():
 
 
 
+# get/view orders from CustomerOrder table(admin)
+@app.route("/orders")
+def get_orders_admin():
+    try:
+
+        # join Order, User
+        all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
+        orders_list = []
+
+        # create order objects that contain all data that needs to be displayed 
+        for order in all_orders:
+            orders_list.append({
+                "order_num": order.order_no,
+                "order_date": order.order_date,
+                "total": order.total_amount,
+                "status": order.status,
+                "customer_id": order.customer_id,
+                "customer_name": f"{order.customer.first_name} {order.customer.last_name}",
+            })
+        
+        return {"orders": orders_list}
+    except Exception as e:
+        print("ERROR IN /orders", e)
+        return {"error": str(e)}, 500
+        
+# view all order items that exist in database (admin)
+@app.route("/order-items")
+def get_order_items():
+    try:
+        # join OrderItem, Product, User
+        all_order_items = OrderItem.query.options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
+        order_items = []
+
+        # get all data that needs to be displayed in table
+        for order_item in all_order_items:
+            order_items.append({
+                "product_ID": order_item.product_id,
+                "qty": order_item.quantity,
+                "seller_id": order_item.product.seller_id,
+                "seller": f"{order_item.product.seller.first_name} {order_item.product.seller.last_name}",
+
+            })
+        return {"order_items": order_items}
+    except Exception as e:
+        print("ERROR IN /cart-items:", e)
+        return {"error": str(e)}, 500 
 # get a specific customer's cart
 @app.route("/cart/customer/<int:customer_id>", methods=["GET"])
 def get_customer_cart(customer_id):
@@ -822,7 +867,6 @@ def get_seller_order_items(order_num, seller_id):
         order_items = database.session.query(
             # equivalent to `SELECT product_ID, qty` in raw sql
             OrderItem.product_id.label('product_ID'),
-            OrderItem.item_price,
             OrderItem.quantity.label('qty'),
             Product.product_name
         ).join(
@@ -842,7 +886,6 @@ def get_seller_order_items(order_num, seller_id):
         for item in order_items:
             items_list.append({
                 "product_ID": item.product_ID,
-                "item_price": float(item.item_price) if item.item_price else 0.0,
                 "qty": item.qty,
                 "product_name": item.product_name
             })

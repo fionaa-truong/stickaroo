@@ -3,14 +3,9 @@
 import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 import { useRouter } from "next/navigation";
+import { useAuth } from "../../../components/AuthContext";
 
 export default function ViewOrders() {
-  // TEMP SELLER ID
-  // TODO: dynamically obtain
-  const sellerId = 9;
-
-  const router = useRouter();
-
   const columns = [
     "order_num",
     "order_date",
@@ -19,7 +14,8 @@ export default function ViewOrders() {
     "customer",
     "details",
   ];
-
+  const router = useRouter();
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,10 +26,14 @@ export default function ViewOrders() {
   const [selectedDate, setSelectedDate] = useState("allDates");
   const [selectedSort, setSelectedSort] = useState("ascID");
 
+  const sellerId = user?.user_id;
+
   // retrieves orders from the backend
   useEffect(() => {
     const fetchOrders = async () => {
       try {
+        if (!sellerId) return;
+
         setLoading(true);
         setError("");
 
@@ -196,6 +196,24 @@ export default function ViewOrders() {
           View Orders
         </h1>
         <p className="text-center text-2xl text-red-600">{error}</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    <div className="flex flex-col items-center justify-center">
+      <h1 className="mt-5 text-2xl text-red-600">
+        Please log in to view your orders!
+      </h1>
+    </div>;
+  }
+
+  if (user.user_type !== "SELLER") {
+    return (
+      <div className="flex flex-col items-center justify-center">
+        <h1 className="mt-5 text-2xl text-red-600">
+          You must be a seller to access this page...
+        </h1>
       </div>
     );
   }

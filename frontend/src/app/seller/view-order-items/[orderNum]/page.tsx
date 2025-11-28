@@ -13,7 +13,7 @@ export default function ViewOrderItems() {
   const orderNum = params.orderNum;
   const sellerId = searchParams.get("sellerId");
 
-  const columns = ["product_ID", "product_name", "item_price", "qty"];
+  const columns = ["product_ID", "product_name", "qty"];
 
   const [orderItems, setOrderItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,10 +78,6 @@ export default function ViewOrderItems() {
           return a.product_ID - b.product_ID;
         case "descProdID":
           return b.product_ID - a.product_ID;
-        case "ascItemPrice":
-          return a.item_price - b.item_price;
-        case "descItemPrice":
-          return b.item_price - a.item_price;
         case "ascQty":
           return a.qty - b.qty;
         case "descQty":
@@ -107,7 +103,9 @@ export default function ViewOrderItems() {
         <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
           Order #{orderNum} Items
         </h1>
-        <div className="text-center text-lg">Loading order items...</div>
+        <div className="animate-pulse text-center text-2xl text-cherry-blossom">
+          Loading order items...
+        </div>
       </div>
     );
   }
@@ -180,8 +178,6 @@ export default function ViewOrderItems() {
           >
             <option value="ascProdID">Ascending Product ID</option>
             <option value="descProdID">Descending Product ID</option>
-            <option value="ascItemPrice">Ascending Item Price</option>
-            <option value="descItemPrice">Descending Item Price</option>
             <option value="ascQty">Ascending Quantity</option>
             <option value="descQty">Descending Quantity</option>
           </select>

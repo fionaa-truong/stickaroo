@@ -4,13 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewCartItems() {
-  const columns = [
-    "product_id",
-    "seller_id",
-    "seller",
-    "price_per_item",
-    "quantity",
-  ];
+  const columns = ["product_id", "seller_id", "seller", "quantity"];
 
   // list of cart_items that exist in backend
   const [cart_items, setCartItems] = useState([]);
@@ -61,10 +55,6 @@ export default function ViewCartItems() {
           return a.seller.localeCompare(b.seller);
         case "ascSellerID":
           return b.seller.localeCompare(a.seller);
-        case "ascItemPrice":
-          return a.price_per_item - b.price_per_item;
-        case "descItemPrice":
-          return b.price_per_item - a.price_per_item;
         case "ascquantity":
           return a.quantity - b.quantity;
         case "descquantity":
@@ -150,8 +140,6 @@ export default function ViewCartItems() {
             <option value="descProdID">Descending Product ID</option>
             <option value="ascSellerID">Ascending Seller ID</option>
             <option value="descSellerID">Descending Seller ID</option>
-            <option value="ascItemPrice">Ascending Item Price</option>
-            <option value="descItemPrice">Descending Item Price</option>
             <option value="ascquantity">Ascending Quantity</option>
             <option value="descquantity">Descending Quantity</option>
           </select>

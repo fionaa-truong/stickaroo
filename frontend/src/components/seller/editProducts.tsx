@@ -1,18 +1,23 @@
 import { useEffect, useState } from "react";
 import SellerStickerInfo from "./sellerStickerInfo";
+import { useAuth } from "../AuthContext";
 
 export default function EditProducts() {
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
 
-  // TEMP SELLER ID
-  // TODO: dynamically obtain
-  const sellerId = 4;
+  const sellerId = user?.user_id;
 
+  // refetch when sellerId changes
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    if (sellerId) {
+      fetchProducts();
+    }
+  }, [sellerId]);
 
   const fetchProducts = async () => {
+    if (!sellerId) return;
+
     try {
       const res = await fetch(
         `http://localhost:5001/products/seller/${sellerId}`
@@ -36,6 +41,8 @@ export default function EditProducts() {
     price: number,
     stock: number
   ) => {
+    if (!sellerId) return;
+
     const prod = products[index];
 
     console.log("BEFORE EDIT - Current product:", prod);
@@ -74,6 +81,24 @@ export default function EditProducts() {
   const handleDelete = (productId: number) => {
     setProducts(products.filter((product) => product.id !== productId));
   };
+
+  if (!user) {
+    <div className="flex flex-col items-center justify-center">
+      <h1 className="mt-5 text-2xl text-red-600">
+        Please log in to view your products!
+      </h1>
+    </div>;
+  }
+
+  if (user.user_type !== "SELLER") {
+    return (
+      <div className="flex flex-col items-center justify-center">
+        <h1 className="mt-5 text-2xl text-red-600">
+          You must be a seller to access this page...
+        </h1>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center gap-5">
