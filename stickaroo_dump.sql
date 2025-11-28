@@ -58,7 +58,6 @@ DROP TABLE IF EXISTS `cart_item`;
 CREATE TABLE `cart_item` (
   `cart_id` int(11) NOT NULL,
   `product_id` int(11) NOT NULL,
-  `price_per_item` decimal(6,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`cart_id`,`product_id`),
   KEY `product_id` (`product_id`),
@@ -123,7 +122,6 @@ DROP TABLE IF EXISTS `order_item`;
 CREATE TABLE `order_item` (
   `order_no` int(11) NOT NULL,
   `product_id` int(11) NOT NULL,
-  `item_price` decimal(10,2) NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 1,
   PRIMARY KEY (`order_no`,`product_id`),
   KEY `product_id` (`product_id`),

@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewOrderItems() {
-  const columns = ["product_ID", "seller_id", "seller", "item_price", "qty"];
+  const columns = ["product_ID", "seller_id", "seller", "qty"];
 
   // List of all order item objects in database
   const [order_items, setOrderItems] = useState([]);
@@ -56,10 +56,6 @@ export default function ViewOrderItems() {
           return a.seller.localeCompare(b.seller);
         case "ascSellerID":
           return b.seller.localeCompare(a.seller);
-        case "ascItemPrice":
-          return a.item_price - b.item_price;
-        case "descItemPrice":
-          return b.item_price - a.item_price;
         case "ascQty":
           return a.qty - b.qty;
         case "descQty":
@@ -145,8 +141,6 @@ export default function ViewOrderItems() {
             <option value="descProdID">Descending Product ID</option>
             <option value="ascSellerID">Ascending Seller ID</option>
             <option value="descSellerID">Descending Seller ID</option>
-            <option value="ascItemPrice">Ascending Item Price</option>
-            <option value="descItemPrice">Descending Item Price</option>
             <option value="ascQty">Ascending Quantity</option>
             <option value="descQty">Descending Quantity</option>
           </select>

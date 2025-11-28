@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useAuth } from "../AuthContext";
 
 export default function NewProduct() {
   // initialize states/variables
@@ -14,9 +15,8 @@ export default function NewProduct() {
   const [stock, setStock] = useState<number>(1);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // TEMP SELLER ID
-  // TODO: dynamically obtain
-  const sellerId = 4;
+  const { user } = useAuth();
+  const sellerId = user?.user_id;
 
   // handles mouse clicks outside of the pop out by closing the pop up
   useEffect(() => {
@@ -143,6 +143,24 @@ export default function NewProduct() {
   const closeModal = () => {
     setIsModalOpen(false);
   };
+
+  if (!user) {
+    <div className="flex flex-col items-center justify-center">
+      <h1 className="mt-5 text-2xl text-red-600">
+        Please log in to add products!
+      </h1>
+    </div>;
+  }
+
+  if (user.user_type !== "SELLER") {
+    return (
+      <div className="flex flex-col items-center justify-center">
+        <h1 className="mt-5 text-2xl text-red-600">
+          You must be a seller to access this page...
+        </h1>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center gap-5">
