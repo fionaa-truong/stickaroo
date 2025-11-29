@@ -249,7 +249,8 @@ def users():
 def get_products():
     try: 
         # equivalent to joining product and seller tables in raw SQL
-        products = Product.query.options(joinedload(Product.seller)).all()
+        # only display products with stock, indicating that it was not deleted
+        products = Product.query.options(joinedload(Product.seller)).filter(Product.stock >= 0).all()
         products_list = [] # initialize empty list to store product information
 
         # iterate through each file in the database and store it in local variables
@@ -385,7 +386,8 @@ def get_seller_products(seller_id):
     try:
         # equivalent to joining product and seller tables in raw SQL
         products = Product.query.options(joinedload(Product.seller)).filter(
-            Product.seller_id == seller_id
+            Product.seller_id == seller_id,
+            Product.stock >= 0 # only keep products with stock, as negative indicates that it was deleted
         ).all()
 
         products_list = [] # initialize empty list to store product details
@@ -561,23 +563,20 @@ def delete_product(prod_id):
         if not product:
             return jsonify({"error": "Product not found!"}), 404
 
-        # attempts to retrieve the image
-        try:
-            file_path = os.path.join(app.config["UPLOAD_FOLDER"], product.image_url)
-
-            # removes the image from the local storage if it exists
-            if os.path.exists(file_path):
-                os.remove(file_path)
-                print(f"Deleted image file: {file_path}")
-
-        except Exception as file_error:
-            print(f"Warning: Could not delete image file: {file_error}")
-
-        # delete the product from database
-        database.session.delete(product)
+        product.stock = -1 # update stock to -1 instead of deleting from the database
         database.session.commit()
 
-        return jsonify({"message": "Product deleted successfully"}), 200
+        return jsonify({
+            "message": "Product deleted successfully", 
+            "product": {
+                "id": product.product_id,
+                "name": product.product_name,
+                "price": float(product.price),
+                "stock": product.stock,
+                "image_url": f"/uploads/{product.image_url}", 
+                "seller_id": product.seller_id,
+            }
+            }), 200
     
     except Exception as e:
         print("ERROR IN /api/products DELETE:", e)

@@ -1,7 +1,19 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { useAuth } from "../../components/AuthContext";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function SignOut() {
+  const { logout } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    logout();
+  }, [logout, router]);
+
   return (
     <div className="flex h-screen items-center justify-center bg-gradient-to-br from-chewed-gum via-cherry-blossom to-taffy">
       <Image
