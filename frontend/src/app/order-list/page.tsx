@@ -14,7 +14,7 @@ export default function OrderList() {
   // if (user.user_type === "CUSTOMER") {
   //   customerID = user.user_id;
   // }
-  const customerID = 3;
+  const customerID = user.user_id;
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);

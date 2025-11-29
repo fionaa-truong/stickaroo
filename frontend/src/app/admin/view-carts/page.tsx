@@ -28,7 +28,7 @@ export default function ViewCart() {
   // set default states for customer, status, date, and sorting mechanism
   const [selectedCart, setSelectedCart] = useState("allCarts");
   const [selectedCustomer, setSelectedCustomer] = useState("allCustomers");
-  const [selectedSort, setSelectedSort] = useState("ascID");
+  const [selectedSort, setSelectedSort] = useState("ascCartID");
 
   // filter and/or sort based on selections
   const filteredCarts = useMemo(() => {
@@ -36,19 +36,13 @@ export default function ViewCart() {
 
     if (selectedCustomer !== "allCustomers") {
       filtered = filtered.filter(
-        (cart) => cart.customer_ID.toString() === selectedCustomer
+        (cart) => cart.customer_id.toString() === selectedCustomer
       );
     }
 
     if (selectedCart !== "allCarts") {
       filtered = filtered.filter(
         (cart) => cart.cart_ID.toString() === selectedCart
-      );
-    }
-
-    if (selectedCustomer !== "allCustomers") {
-      filtered = filtered.filter(
-        (cart) => cart.customer_id.toString() === selectedCustomer
       );
     }
 

@@ -475,7 +475,7 @@ def delete_product(prod_id):
 def get_cart():
     try:
         # get all carts from table AND join it with user to get the customer's name
-        all_carts = Cart.query.options(joinedload(Cart.customer)).all()
+        all_carts = Cart.query.options(joinedload(Cart.customer),joinedload(Cart.cart_items)).all()
 
         # list that will store cart objects and will be returned to display
         cart_list = []
@@ -483,10 +483,12 @@ def get_cart():
         # iterate over every row in cart table
         for cart in all_carts:
             # create a dictionary with cart info for each row
+            total_items = sum(item.quantity for item in cart.cart_items)
             cart_list.append({
                 "cart_ID": cart.cart_id,
                 "customer_id": cart.customer_id,
                 "customer_name": f"{cart.customer.first_name} {cart.customer.last_name}",
+                "total_items": total_items,
             })
         
         return {"carts": cart_list}
