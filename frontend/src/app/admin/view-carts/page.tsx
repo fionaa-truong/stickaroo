@@ -2,13 +2,22 @@
 
 import { useState, useMemo, useEffect } from "react";
 import DataTable from "../../../components/dataTable";
+import { useRouter } from "next/navigation";
 
 // TODO: LINK WITH CART ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
 export default function ViewCart() {
-  const columns = ["cart_ID", "customer", "total_items"];
+  const columns = ["cart_ID", "customer", "total_items", "details"];
+
+  const router = useRouter();
 
   // users = list of each user data entry
   const [carts, setCarts] = useState([]);
+
+  // redirects to the respective cart's items page
+  const handleViewCartItems = (cartNum: number) => {
+    // navigate to the cart-items page with a query param
+    router.push(`/admin/view-cart-items?cartId=${cartNum}`);
+  };
 
   // fetch data from backend user endpoint
   useEffect(() => {
@@ -144,9 +153,18 @@ export default function ViewCart() {
       {filteredCarts.length > 0 ? (
         <DataTable
           columns={columns}
-          data={filteredCarts.map((order) => ({
-            ...order,
-            customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
+          data={filteredCarts.map((cart) => ({
+            ...cart,
+            customer: `${cart.customer_id} - ${cart.customer_name}`,
+            details: (
+              <button
+                onClick={() => handleViewCartItems(cart.cart_ID)}
+                className="gap-1 rounded-md bg-lilac/60 px-3 py-1 text-sm text-white hover:bg-lilac/20"
+              >
+                View Items
+                <span>→</span>
+              </button>
+            ),
           }))}
         />
       ) : (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import DataTable from "../../../components/dataTable";
 
 export default function ViewCartItems() {
@@ -9,20 +10,32 @@ export default function ViewCartItems() {
   // list of cart_items that exist in backend
   const [cart_items, setCartItems] = useState([]);
 
+  // read cartId query param if present (e.g. ?cartId=3)
+  const searchParams = useSearchParams();
+  const cartId = searchParams ? searchParams.get("cartId") : null;
+
   useEffect(() => {
     async function fetchItems() {
       try {
         // retireve from cart-item endpoint
         const res = await fetch("http://localhost:5001/cart-items");
         const data = await res.json();
-        setCartItems(data.cart_items);
+        // if a cartId query param is present, filter items for that cart only
+        if (cartId) {
+          const filtered = (data.cart_items || []).filter(
+            (item) => item.cart_id && item.cart_id.toString() === cartId
+          );
+          setCartItems(filtered);
+        } else {
+          setCartItems(data.cart_items);
+        }
       } catch (err) {
         console.error("Error fetching cart_items:", err);
       }
     }
 
     fetchItems();
-  }, []);
+  }, [cartId]);
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
