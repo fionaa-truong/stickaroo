@@ -929,6 +929,43 @@ def get_customer_orders(customer_id):
         print(f"ERROR IN /orders/seller: {e}")
         return {"error": str(e)}, 500
     
+# retrieve order items from a specific order
+@app.route("/order_items/order/<int:order_num>", methods=["GET"])
+def get_customer_order_items(order_num):
+    try:
+        order = CustomerOrder.query.get(order_num)
+
+        if not order:
+            return {"error": "Order not found"}, 404
+        
+        order_items = OrderItem.query.filter_by(order_no=order_num).all()
+        order_items_list = [] # initialize list to store order
+
+        # iterate through each order to retrieve its information
+        for order_item in order_items:
+            product = Product.query.get(order_item.product_id)
+
+            if product:
+                order_items_list.append({
+                    "name": product.product_name,
+                    "quantity": order_item.quantity,
+                    "price": f"${product.price:.2f}",
+                    "subtotal": f"${product.price * order_item.quantity:.2f}"
+                })
+
+        # return it as a JSON
+        return jsonify({
+            "order_no": order_num,
+            "order_date": order.order_date.strftime("%Y-%m-%d"),
+            "total_amount": f"${order.total_amount:.2f}",
+            "status": order.status,
+            "items": order_items_list 
+        })
+
+    except Exception as e:
+        print(f"ERROR IN /order_items/orders: {e}")
+        return {"error": str(e)}, 500
+    
 # allows customer's to checkout products in their cart    
 @app.route("/api/checkout/<int:customer_id>", methods=["POST"])
 def checkout(customer_id):

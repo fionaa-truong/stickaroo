@@ -1,20 +1,24 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import DataTable from "../../components/dataTable";
 import { useAuth } from "../../components/AuthContext";
 
 export default function OrderList() {
-  const columns = ["order_num", "order_date", "total", "status", "seller"];
+  const router = useRouter();
+  const columns = [
+    "order_num",
+    "order_date",
+    "total",
+    "status",
+    "seller",
+    "details",
+  ];
 
   const { user } = useAuth();
 
-  // let customerID;
-
-  // if (user.user_type === "CUSTOMER") {
-  //   customerID = user.user_id;
-  // }
-  const customerID = user.user_id;
+  const customerID = user?.user_id;
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -138,6 +142,25 @@ export default function OrderList() {
     return [...new Map(SellerList.map((c) => [c.id, c])).values()];
   }, [orders]);
 
+  // redirects to the respective order item
+  const handleViewOrderItems = (orderNum: number) => {
+    router.push(`/order/${orderNum}`);
+  };
+
+  // loading screen while retrieving data from the backend
+  if (loading) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="animate-gradient my-8 bg-gradient-to-r from-magenta via-taffy to-cherry-blossom bg-clip-text text-center text-4xl font-extrabold text-transparent">
+          Browse Stickers
+        </h1>
+        <p className="animate-pulse text-center text-2xl text-cherry-blossom">
+          Loading orders ...
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="animate-gradient w-full bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-3xl font-extrabold text-transparent">
@@ -225,6 +248,15 @@ export default function OrderList() {
           data={filteredOrders.map((order) => ({
             ...order,
             seller: `${order.seller_id} - ${order.seller_name}`, // map Seller column
+            details: (
+              <button
+                onClick={() => handleViewOrderItems(order.order_num)}
+                className="gap-1 rounded-md bg-lilac/60 px-3 py-1 text-sm text-white hover:bg-lilac/20"
+              >
+                View Items
+                <span>→</span>
+              </button>
+            ),
           }))}
         />
       ) : (

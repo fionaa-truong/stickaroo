@@ -1,12 +1,20 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import DataTable from "../../../components/dataTable";
 
-// TODO: LINK WITH ORDER ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
-
 export default function ViewOrders() {
-  const columns = ["order_num", "order_date", "total", "status", "customer"];
+  const router = useRouter();
+
+  const columns = [
+    "order_num",
+    "order_date",
+    "total",
+    "status",
+    "customer",
+    "details",
+  ];
 
   // list of order objects
   const [orders, setOrders] = useState([]);
@@ -98,6 +106,11 @@ export default function ViewOrders() {
     return [...new Map(customerList.map((c) => [c.id, c])).values()];
   }, [orders]);
 
+  // redirects to the respective order item
+  const handleViewOrderItems = (orderNum: number) => {
+    router.push(`/admin/view-order-items/${orderNum}`);
+  };
+
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
@@ -185,6 +198,15 @@ export default function ViewOrders() {
           data={filteredOrders.map((order) => ({
             ...order,
             customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
+            details: (
+              <button
+                onClick={() => handleViewOrderItems(order.order_num)}
+                className="gap-1 rounded-md bg-lilac/60 px-3 py-1 text-sm text-white hover:bg-lilac/20"
+              >
+                View Items
+                <span>→</span>
+              </button>
+            ),
           }))}
         />
       ) : (

@@ -84,6 +84,29 @@ export default function ViewCartItems() {
     return [...new Map(sellerList.map((s) => [s.seller_id, s])).values()];
   }, [cart_items]);
 
+  if (cart_items.length === 0) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
+          View Cart Items
+        </h1>
+
+        <div className="flex justify-center">
+          <button
+            onClick={() => router.back()}
+            className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"
+          >
+            ← Back to Carts
+          </button>
+        </div>
+
+        <div className="mt-40 text-center text-2xl text-red-600">
+          No cart items found in this cart!
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
