@@ -27,18 +27,8 @@ export default function AdminDashboard() {
             </Link>
           </li>
           <li>
-            <Link href="/admin/view-order-items" className="hover:text-mauve">
-              All Order Items
-            </Link>
-          </li>
-          <li>
             <Link href="/admin/view-carts" className="hover:text-mauve">
               All Carts
-            </Link>
-          </li>
-          <li>
-            <Link href="/admin/view-cart-items" className="hover:text-mauve">
-              All Cart Items
             </Link>
           </li>
         </ul>

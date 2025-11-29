@@ -17,9 +17,7 @@ export default function AdminNavbar() {
     { name: "View Users", href: "/admin/view-users" },
     { name: "View Products", href: "/admin/view-products" },
     { name: "View Orders", href: "/admin/view-orders" },
-    { name: "View Order Items", href: "/admin/view-order-items" },
     { name: "View Carts", href: "/admin/view-carts" },
-    { name: "View Cart Items", href: "/admin/view-cart-items" },
   ];
 
   // handles clicks outside of the dropdown

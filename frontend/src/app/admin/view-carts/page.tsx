@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import DataTable from "../../../components/dataTable";
 
-// TODO: LINK WITH CART ITEMS!! THEY ARE CURRENTLY NOT IN SYNC
 export default function ViewCart() {
-  const columns = ["cart_ID", "customer", "total_items"];
+  const router = useRouter();
+  const columns = ["cart_ID", "customer", "total_items", "details"];
 
   // users = list of each user data entry
   const [carts, setCarts] = useState([]);
@@ -76,6 +77,11 @@ export default function ViewCart() {
     return [...new Map(customerList.map((c) => [c.id, c])).values()];
   }, [carts]);
 
+  // redirects to the respective order item
+  const handleViewCartItems = (cartId: number) => {
+    router.push(`/admin/view-cart-items/${cartId}`);
+  };
+
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
@@ -144,9 +150,18 @@ export default function ViewCart() {
       {filteredCarts.length > 0 ? (
         <DataTable
           columns={columns}
-          data={filteredCarts.map((order) => ({
-            ...order,
-            customer: `${order.customer_id} - ${order.customer_name}`, // map customer column
+          data={filteredCarts.map((cart) => ({
+            ...cart,
+            customer: `${cart.customer_id} - ${cart.customer_name}`, // map customer column
+            details: (
+              <button
+                onClick={() => handleViewCartItems(cart.cart_ID)}
+                className="gap-1 rounded-md bg-lilac/60 px-3 py-1 text-sm text-white hover:bg-lilac/20"
+              >
+                View Items
+                <span>→</span>
+              </button>
+            ),
           }))}
         />
       ) : (

@@ -1,28 +1,37 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import DataTable from "../../../components/dataTable";
+import { useParams, useRouter } from "next/navigation";
+import DataTable from "../../../../components/dataTable";
 
-export default function ViewCartItems() {
-  const columns = ["product_id", "seller_id", "seller", "quantity"];
+export default function ViewOrderItems() {
+  const params = useParams();
+  const router = useRouter();
+  const orderNum = params.orderNum;
 
-  // list of cart_items that exist in backend
-  const [cart_items, setCartItems] = useState([]);
+  const columns = ["product_ID", "seller_id", "seller", "qty"];
+
+  const [order_items, setOrderItems] = useState<any[]>([]);
 
   useEffect(() => {
     async function fetchItems() {
       try {
-        // retireve from cart-item endpoint
-        const res = await fetch("http://localhost:5001/cart-items");
+        const res = await fetch(
+          `http://localhost:5001/order-items/${orderNum}`
+        );
         const data = await res.json();
-        setCartItems(data.cart_items);
+        // update the order_items list
+        setOrderItems(data.order_items || []);
       } catch (err) {
-        console.error("Error fetching cart_items:", err);
+        console.error("Error fetching order_items:", err);
+        setOrderItems([]);
       }
     }
 
-    fetchItems();
-  }, []);
+    if (orderNum) {
+      fetchItems();
+    }
+  }, [orderNum]);
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
@@ -30,12 +39,12 @@ export default function ViewCartItems() {
   const [selectedSort, setSelectedSort] = useState("ascProdID");
 
   // filter and/or sort based on selections
-  const filteredCartItems = useMemo(() => {
-    let filtered = cart_items;
+  const filteredOrderItems = useMemo(() => {
+    let filtered = order_items;
 
     if (selectedProductID !== "allProductIDs") {
       filtered = filtered.filter(
-        (item) => item.product_id.toString() === selectedProductID
+        (item) => item.product_ID.toString() === selectedProductID
       );
     }
 
@@ -48,43 +57,53 @@ export default function ViewCartItems() {
     filtered = [...filtered].sort((a, b) => {
       switch (selectedSort) {
         case "ascProdID":
-          return a.product_id - b.product_id;
+          return a.product_ID - b.product_ID;
         case "descProdID":
-          return b.product_id - a.product_id;
+          return b.product_ID - a.product_ID;
         case "descSellerID":
           return a.seller.localeCompare(b.seller);
         case "ascSellerID":
           return b.seller.localeCompare(a.seller);
-        case "ascquantity":
-          return a.quantity - b.quantity;
-        case "descquantity":
-          return b.quantity - a.quantity;
+        case "ascQty":
+          return a.qty - b.qty;
+        case "descQty":
+          return b.qty - a.qty;
         default:
           return 0;
       }
     });
 
     return filtered;
-  }, [cart_items, selectedProductID, selectedSeller, selectedSort]);
+  }, [order_items, selectedProductID, selectedSeller, selectedSort]);
 
   const productIDs = useMemo(() => {
-    const ids = cart_items.map((item) => item.product_id);
+    const ids = order_items.map((item) => item.product_ID);
     return [...new Set(ids)]; // remove duplicates
-  }, [cart_items]);
+  }, [order_items]);
 
   const sellers = useMemo(() => {
-    const sellerList = cart_items.map((item) => ({
+    const sellerList = order_items.map((item) => ({
       seller_id: item.seller_id,
       seller: item.seller,
     }));
     return [...new Map(sellerList.map((s) => [s.seller_id, s])).values()];
-  }, [cart_items]);
+  }, [order_items]);
 
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
-        View Cart Items
+        View Order Items
       </h1>
+      <div className="flex justify-center">
+        {/* Return to the parent order screen with all of the all orders */}
+        <button
+          onClick={() => router.back()}
+          className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"
+        >
+          ← Back to Orders
+        </button>
+      </div>
+
       {/* Drop downs for filtering */}
       <div className="flex flex-row justify-center gap-28">
         {/* Filter by product id */}
@@ -140,25 +159,25 @@ export default function ViewCartItems() {
             <option value="descProdID">Descending Product ID</option>
             <option value="ascSellerID">Ascending Seller ID</option>
             <option value="descSellerID">Descending Seller ID</option>
-            <option value="ascquantity">Ascending Quantity</option>
-            <option value="descquantity">Descending Quantity</option>
+            <option value="ascQty">Ascending Quantity</option>
+            <option value="descQty">Descending Quantity</option>
           </select>
         </div>
       </div>
 
-      {/* If there are valid cart items after filter, display the table, passing in the respective columns and data to the DataTable component.
+      {/* If there are valid order items after filter, display the table, passing in the respective columns and data to the DataTable component.
           Otherwise, display an error message to inidcate that no valid orders were found */}
-      {filteredCartItems.length > 0 ? (
+      {filteredOrderItems.length > 0 ? (
         <DataTable
           columns={columns}
-          data={filteredCartItems.map((item) => ({
+          data={filteredOrderItems.map((item) => ({
             ...item,
             seller: `${item.seller_id} - ${item.seller}`,
           }))}
         />
       ) : (
         <div className="mt-40 text-center text-2xl text-red-600">
-          No cart items found matching the selected filters!
+          No order items found matching the selected filters!
         </div>
       )}
     </div>

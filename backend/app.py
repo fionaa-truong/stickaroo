@@ -498,18 +498,17 @@ def get_cart():
         return {"error": str(e)}, 500
     
 # see all cart-items taht exist in database (admin)
-@app.route("/cart-items")
-def get_cart_items():
+@app.route("/cart-items/<int:cart_id>")
+def get_cart_items(cart_id):
     try:
         # join CartItem, Product, User
-        all_cart_items = CartItem.query.options(joinedload(CartItem.product).joinedload(Product.seller)).all()
+        all_cart_items = CartItem.query.filter_by(cart_id=cart_id).options(joinedload(CartItem.product).joinedload(Product.seller)).all()
 
         cart_items = []
 
         # create cart item objects that contain data that needs to be displayed
         for cart_item in all_cart_items:
             cart_items.append({
-                "cart_id": cart_item.cart_id,
                 "product_id": cart_item.product_id,
                 "quantity": cart_item.quantity,
                 "seller_id": cart_item.product.seller_id,
@@ -547,11 +546,11 @@ def get_orders_admin():
         return {"error": str(e)}, 500
         
 # view all order items that exist in database (admin)
-@app.route("/order-items")
-def get_order_items():
+@app.route("/order-items/<int:order_no>")
+def get_order_items(order_no):
     try:
         # join OrderItem, Product, User
-        all_order_items = OrderItem.query.options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
+        all_order_items = OrderItem.query.filter_by(order_no=order_no).options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
         order_items = []
 
         # get all data that needs to be displayed in table

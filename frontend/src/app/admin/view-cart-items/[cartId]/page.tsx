@@ -1,29 +1,32 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import DataTable from "../../../components/dataTable";
+import { useParams, useRouter } from "next/navigation";
+import DataTable from "../../../../components/dataTable";
 
-export default function ViewOrderItems() {
-  const columns = ["product_ID", "seller_id", "seller", "qty"];
+export default function ViewCartItems() {
+  const router = useRouter();
+  const params = useParams();
+  const cart_id = params.cartId;
+  const columns = ["product_id", "seller_id", "seller", "quantity"];
 
-  // List of all order item objects in database
-  const [order_items, setOrderItems] = useState([]);
+  // list of cart_items that exist in backend
+  const [cart_items, setCartItems] = useState([]);
 
   useEffect(() => {
     async function fetchItems() {
       try {
-        // fetch from order-item endpoint in backend
-        const res = await fetch("http://localhost:5001/order-items");
+        // retireve from cart-item endpoint
+        const res = await fetch(`http://localhost:5001/cart-items/${cart_id}`);
         const data = await res.json();
-        // update the order_items list
-        setOrderItems(data.order_items);
+        setCartItems(data.cart_items);
       } catch (err) {
         console.error("Error fetching cart_items:", err);
       }
     }
 
     fetchItems();
-  }, []);
+  }, [cart_id]);
 
   // set default states for product, seller, and sorting mechanism
   const [selectedProductID, setSelectedProductID] = useState("allProductIDs");
@@ -31,12 +34,12 @@ export default function ViewOrderItems() {
   const [selectedSort, setSelectedSort] = useState("ascProdID");
 
   // filter and/or sort based on selections
-  const filteredOrderItems = useMemo(() => {
-    let filtered = order_items;
+  const filteredCartItems = useMemo(() => {
+    let filtered = cart_items;
 
     if (selectedProductID !== "allProductIDs") {
       filtered = filtered.filter(
-        (item) => item.product_ID.toString() === selectedProductID
+        (item) => item.product_id.toString() === selectedProductID
       );
     }
 
@@ -49,43 +52,54 @@ export default function ViewOrderItems() {
     filtered = [...filtered].sort((a, b) => {
       switch (selectedSort) {
         case "ascProdID":
-          return a.product_ID - b.product_ID;
+          return a.product_id - b.product_id;
         case "descProdID":
-          return b.product_ID - a.product_ID;
+          return b.product_id - a.product_id;
         case "descSellerID":
           return a.seller.localeCompare(b.seller);
         case "ascSellerID":
           return b.seller.localeCompare(a.seller);
-        case "ascQty":
-          return a.qty - b.qty;
-        case "descQty":
-          return b.qty - a.qty;
+        case "ascquantity":
+          return a.quantity - b.quantity;
+        case "descquantity":
+          return b.quantity - a.quantity;
         default:
           return 0;
       }
     });
 
     return filtered;
-  }, [order_items, selectedProductID, selectedSeller, selectedSort]);
+  }, [cart_items, selectedProductID, selectedSeller, selectedSort]);
 
   const productIDs = useMemo(() => {
-    const ids = order_items.map((item) => item.product_ID);
+    const ids = cart_items.map((item) => item.product_id);
     return [...new Set(ids)]; // remove duplicates
-  }, [order_items]);
+  }, [cart_items]);
 
   const sellers = useMemo(() => {
-    const sellerList = order_items.map((item) => ({
+    const sellerList = cart_items.map((item) => ({
       seller_id: item.seller_id,
       seller: item.seller,
     }));
     return [...new Map(sellerList.map((s) => [s.seller_id, s])).values()];
-  }, [order_items]);
+  }, [cart_items]);
 
   return (
     <div className="my-8 flex flex-col gap-10">
       <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
-        View Order Items
+        View Cart Items
       </h1>
+
+      <div className="flex justify-center">
+        {/* Return to the parent order screen with all of the all carts */}
+        <button
+          onClick={() => router.back()}
+          className="flex w-40 items-center justify-center rounded-xl border border-gray-600 bg-gray-300/90 px-4 py-2 text-gray-700 drop-shadow-lg hover:bg-gray-300/60"
+        >
+          ← Back to Carts
+        </button>
+      </div>
+
       {/* Drop downs for filtering */}
       <div className="flex flex-row justify-center gap-28">
         {/* Filter by product id */}
@@ -141,25 +155,25 @@ export default function ViewOrderItems() {
             <option value="descProdID">Descending Product ID</option>
             <option value="ascSellerID">Ascending Seller ID</option>
             <option value="descSellerID">Descending Seller ID</option>
-            <option value="ascQty">Ascending Quantity</option>
-            <option value="descQty">Descending Quantity</option>
+            <option value="ascquantity">Ascending Quantity</option>
+            <option value="descquantity">Descending Quantity</option>
           </select>
         </div>
       </div>
 
-      {/* If there are valid order items after filter, display the table, passing in the respective columns and data to the DataTable component.
+      {/* If there are valid cart items after filter, display the table, passing in the respective columns and data to the DataTable component.
           Otherwise, display an error message to inidcate that no valid orders were found */}
-      {filteredOrderItems.length > 0 ? (
+      {filteredCartItems.length > 0 ? (
         <DataTable
           columns={columns}
-          data={filteredOrderItems.map((item) => ({
+          data={filteredCartItems.map((item) => ({
             ...item,
             seller: `${item.seller_id} - ${item.seller}`,
           }))}
         />
       ) : (
         <div className="mt-40 text-center text-2xl text-red-600">
-          No order items found matching the selected filters!
+          No cart items found matching the selected filters!
         </div>
       )}
     </div>
