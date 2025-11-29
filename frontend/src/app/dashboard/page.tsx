@@ -27,7 +27,7 @@ export default function CustomerDashboard() {
         setError("");
 
         // retrieve corresponding backend for all products in the database
-        const url = `http://localhost:5001/products`;
+        const url = `http://localhost:5001/api/products`;
         console.log("Fetching from URL:", url);
 
         // wait for the retrieval of the backend url

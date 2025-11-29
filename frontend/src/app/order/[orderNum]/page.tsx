@@ -38,7 +38,7 @@ export default function Order() {
 
       try {
         const response = await fetch(
-          `http://localhost:5001/order_items/order/${orderNo}`
+          `http://localhost:5001/api/order_items/order/${orderNo}`
         );
 
         const data = await response.json();

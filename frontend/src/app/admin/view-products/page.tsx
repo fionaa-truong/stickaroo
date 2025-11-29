@@ -14,7 +14,7 @@ export default function ViewProducts() {
     async function fetchProducts() {
       try {
         // fetch from backend
-        const res = await fetch("http://localhost:5001/products");
+        const res = await fetch("http://localhost:5001/api/products");
         const data = await res.json();
         // get list of products from backend, then store it to display on forntend
         setProducts(data.products);

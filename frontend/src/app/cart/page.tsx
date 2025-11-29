@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { useAuth } from "../../components/AuthContext";
 import Link from "next/link";
 
@@ -86,7 +85,7 @@ export default function Cart() {
     // attempts to communicate with the backend to retrieve the customer's cart
     try {
       const response = await fetch(
-        `http://localhost:5001/cart/customer/${user.user_id}`
+        `http://localhost:5001/api/cart/customer/${user.user_id}`
       );
 
       const data = await response.json();
@@ -126,7 +125,7 @@ export default function Cart() {
     // attempts to retrieve the customer's cart
     try {
       const response = await fetch(
-        `http://localhost:5001/cart/customer/${user.user_id}`,
+        `http://localhost:5001/api/cart/customer/${user.user_id}`,
         {
           method: "PUT",
           headers: {
@@ -167,7 +166,7 @@ export default function Cart() {
     // attempts to retrieve the customer's cart
     try {
       const response = await fetch(
-        `http://localhost:5001/cart/customer/${user.user_id}`,
+        `http://localhost:5001/api/cart/customer/${user.user_id}`,
         {
           method: "DELETE",
           headers: {

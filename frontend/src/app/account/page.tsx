@@ -19,11 +19,9 @@ type User = {
   phone_number?: string;
 };
 
-// TODO: autopopulated based on logged in user
 export default function Account() {
   const [user, setUser] = useState<User | null>(null);
 
-  const [typeUser, setType] = useState("Customer");
   const [userFname, setFName] = useState("");
   const [userLname, setLName] = useState("");
   const [userEmail, setEmail] = useState("");
@@ -60,16 +58,7 @@ export default function Account() {
 
     updates.user_id = user.user_id;
 
-    // const updatedInfo = {
-    //   user_id: user.user_id, //pulled from localStorage
-    //   first_name: userFname,
-    //   last_name: userLname,
-    //   email: userEmail,
-    //   password: userPass,
-    //   phone_number: userPhone,
-    // };
-
-    const res = await fetch("http://localhost:5001/update_user", {
+    const res = await fetch("http://localhost:5001/api/update_user", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),

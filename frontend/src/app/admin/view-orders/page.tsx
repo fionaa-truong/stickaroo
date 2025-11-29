@@ -22,7 +22,7 @@ export default function ViewOrders() {
   useEffect(() => {
     async function fetchOrders() {
       try {
-        const res = await fetch("http://localhost:5001/orders");
+        const res = await fetch("http://localhost:5001/api/orders");
         const data = await res.json();
         setOrders(data.orders);
       } catch (err) {

@@ -79,7 +79,7 @@ export default function CustomerStickerInfo({
     // connect to the backend to add the cart and cart items to the database
     try {
       const response = await fetch(
-        `http://localhost:5001/cart/customer/${user.user_id}`,
+        `http://localhost:5001/api/cart/customer/${user.user_id}`,
         {
           method: "POST",
           headers: {

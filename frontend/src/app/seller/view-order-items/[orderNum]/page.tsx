@@ -30,7 +30,7 @@ export default function ViewOrderItems() {
         setLoading(true);
         setError("");
 
-        const url = `http://localhost:5001/orders/${orderNum}/seller/${sellerId}/items`;
+        const url = `http://localhost:5001/api/orders/${orderNum}/seller/${sellerId}/items`;
         console.log("Fetching order items from:", url);
 
         // wait for the retrieval of the backend url

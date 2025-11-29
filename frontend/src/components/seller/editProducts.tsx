@@ -23,7 +23,7 @@ export default function EditProducts() {
 
     try {
       const res = await fetch(
-        `http://localhost:5001/products/seller/${sellerId}`
+        `http://localhost:5001/api/products/seller/${sellerId}`
       );
 
       // error messages if failed
@@ -62,7 +62,7 @@ export default function EditProducts() {
     });
 
     try {
-      const res = await fetch(`http://localhost:5001/products/${prod.id}`, {
+      const res = await fetch(`http://localhost:5001/api/products/${prod.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, price, stock, sellerId: sellerId }),

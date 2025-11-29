@@ -15,7 +15,7 @@ export default function ViewCart() {
   useEffect(() => {
     async function fetchCarts() {
       try {
-        const res = await fetch("http://localhost:5001/carts");
+        const res = await fetch("http://localhost:5001/api/carts");
         const data = await res.json();
         setCarts(data.carts);
       } catch (err) {

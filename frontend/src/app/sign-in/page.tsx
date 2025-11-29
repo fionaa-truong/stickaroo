@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useContext } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -15,13 +15,13 @@ export default function SignIn() {
   const router = useRouter();
 
   // use our contexts to handle logins and keep track of user across all pages
-  const { user, login, logout } = useAuth();
+  const { login } = useAuth();
 
   // handles when user attempts to login
   const handleLogin = async () => {
     try {
       // fetch backend endpoint
-      const res = await fetch("http://localhost:5001/login", {
+      const res = await fetch("http://localhost:5001/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: userEmail, password: userPass }),
@@ -104,7 +104,7 @@ export default function SignIn() {
           {/* Allow users to switch over to signup page to create a new account */}
 
           <Link
-            href="/sign-up"
+            href="/"
             className="mt-5 block text-center text-rose transition hover:text-taffy"
           >
             Don’t have an account? Create one here!

@@ -14,40 +14,40 @@ export default function Checkout() {
       {
         product_ID: 101,
         seller_id: 1,
-        seller: "TechStore",
-        item_price: 999.99,
+        seller: "Alice",
+        item_price: 5.99,
         qty: 1,
         product_name: "sticker 1",
       },
       {
         product_ID: 102,
         seller_id: 1,
-        seller: "TechStore",
-        item_price: 29.99,
+        seller: "Bob",
+        item_price: 2.99,
         qty: 2,
         product_name: "sticker 2",
       },
       {
         product_ID: 201,
         seller_id: 2,
-        seller: "MobileHub",
-        item_price: 699.99,
+        seller: "Eve",
+        item_price: 6.99,
         qty: 1,
         product_name: "sticker 3",
       },
       {
         product_ID: 301,
         seller_id: 3,
-        seller: "AudioWorld",
-        item_price: 149.99,
+        seller: "Alice",
+        item_price: 1.99,
         qty: 3,
         product_name: "sticker 4",
       },
       {
         product_ID: 401,
         seller_id: 1,
-        seller: "TechStore",
-        item_price: 449.99,
+        seller: " Eve",
+        item_price: 9.99,
         qty: 2,
         product_name: "sticker 5",
       },
@@ -83,7 +83,6 @@ export default function Checkout() {
       total: getTotal().toFixed(2),
     };
 
-    // TODO: need to create api endpoint in app.py for checkout order
     try {
       const res = await fetch("http://localhost:5000/api/checkout", {
         method: "POST",

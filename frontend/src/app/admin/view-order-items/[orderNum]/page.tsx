@@ -17,7 +17,7 @@ export default function ViewOrderItems() {
     async function fetchItems() {
       try {
         const res = await fetch(
-          `http://localhost:5001/order-items/${orderNum}`
+          `http://localhost:5001/api/order-items/${orderNum}`
         );
         const data = await res.json();
         // update the order_items list

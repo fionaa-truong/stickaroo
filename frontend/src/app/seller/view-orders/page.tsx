@@ -41,7 +41,7 @@ export default function ViewOrders() {
         setError("");
 
         // retrieve corresponding backend order url to the current seller
-        const url = `http://localhost:5001/orders/seller/${sellerId}`;
+        const url = `http://localhost:5001/api/orders/seller/${sellerId}`;
         console.log("Fetching from URL:", url);
 
         // wait for the retrieval of the backend url
@@ -146,7 +146,7 @@ export default function ViewOrders() {
   const updateOrderStatus = async (orderNum: number, newStatus: string) => {
     try {
       const res = await fetch(
-        `http://localhost:5001/orders/${orderNum}/status`,
+        `http://localhost:5001/api/orders/${orderNum}/status`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },

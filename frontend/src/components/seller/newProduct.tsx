@@ -127,7 +127,7 @@ export default function NewProduct() {
 
     // attempt to send new product data to the backend
     try {
-      const res = await fetch("http://localhost:5001/products", {
+      const res = await fetch("http://localhost:5001/api/products", {
         method: "POST",
         body: formData,
       });

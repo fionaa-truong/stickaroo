@@ -32,7 +32,7 @@ export default function OrderList() {
         setError("");
 
         // retrieve corresponding backend order url to the current seller
-        const url = `http://localhost:5001/orders/customer/${customerID}`;
+        const url = `http://localhost:5001/api/orders/customer/${customerID}`;
         console.log("Fetching from URL:", url);
 
         // wait for the retrieval of the backend url
@@ -157,6 +157,20 @@ export default function OrderList() {
         <p className="animate-pulse text-center text-2xl text-cherry-blossom">
           Loading orders ...
         </p>
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="animate-gradient w-full bg-gradient-to-r from-magenta via-taffy to-rose bg-clip-text text-center text-3xl font-extrabold text-transparent">
+          Order List
+        </h1>
+
+        <div className="mt-40 text-center text-2xl text-red-600">
+          No order history was found!
+        </div>
       </div>
     );
   }

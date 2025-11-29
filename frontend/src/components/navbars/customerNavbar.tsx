@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "../AuthContext";
 
-// TODO: reroute to customer dashboard once changed
 // enables customers to quickly navigate between their cart, orders, account, and sign out
 export default function CustomerNavbar() {
   const { logout } = useAuth();
@@ -10,7 +9,7 @@ export default function CustomerNavbar() {
   return (
     <div className="relative z-10 flex w-full items-center justify-between border-b border-[#CACACA] bg-warm-white px-10 py-7">
       <Link
-        href="/"
+        href="/dashboard"
         className="absolute left-1/2 -translate-x-1/2 transform text-5xl font-bold text-cherry-blossom transition-transform hover:scale-105"
       >
         Stickaroo

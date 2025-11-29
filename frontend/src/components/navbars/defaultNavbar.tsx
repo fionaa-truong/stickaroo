@@ -18,10 +18,7 @@ export default function DefaultNavbar() {
         >
           Sign In
         </Link>
-        <Link
-          href="/sign-up"
-          className="text-xl font-bold text-lilac hover:scale-105"
-        >
+        <Link href="/" className="text-xl font-bold text-lilac hover:scale-105">
           Create an Account
         </Link>
       </div>

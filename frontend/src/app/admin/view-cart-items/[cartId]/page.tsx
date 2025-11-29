@@ -17,7 +17,9 @@ export default function ViewCartItems() {
     async function fetchItems() {
       try {
         // retireve from cart-item endpoint
-        const res = await fetch(`http://localhost:5001/cart-items/${cart_id}`);
+        const res = await fetch(
+          `http://localhost:5001//api/cart-items/${cart_id}`
+        );
         const data = await res.json();
         setCartItems(data.cart_items);
       } catch (err) {

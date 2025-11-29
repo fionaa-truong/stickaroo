@@ -41,49 +41,22 @@ if not os.path.exists(UPLOAD_FOLDER):
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+# backend home page
+@app.route("/", methods=['POST', 'GET'])
+def index():
+    return render_template('index.html')
+
 # view uploaded files
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
     return send_from_directory(app.config["UPLOAD_FOLDER"], filename) # retrieve the file to display
 
-# get/view users from user table
-@app.route("/users")
-def users():
-    try:
-        # get all users from table
-        all_users = User.query.all()
-
-        # list that will store user objects and will be returned to display
-        user_list = []
-
-        # iterate over every row in user table
-        for user in all_users:
-            # create a dictionary with user info for each row
-            user_dict = {
-                "user_id": user.user_id,
-                "user_type": user.user_type.value,
-                "first_name": user.first_name,
-                "last_name": user.last_name,
-                "email": user.email,
-                "password": user.password,
-                "phone_number": user.phone_number,
-                "address":user.address,
-            }
-
-            # append each user object into list
-            user_list.append(user_dict)
-        
-        return {"users": user_list}
-    
-    except Exception as e:
-        print("ERROR IN /users:", e)
-        return {"error": str(e)}, 500
+'''General backend routes'''
 
 # adds new users when registered in signup
-@app.route("/users", methods=["POST"])
+@app.route("/api/users", methods=["POST"])
 def add_user():
     try:
-
         # request json contents from the frontend
         data = request.get_json()
         user_type_str = data.get("user_type")
@@ -141,7 +114,7 @@ def add_user():
                 }}, 201
     
     except Exception as e:
-        print("ERROR IN /users")
+        print("ERROR IN /api/users")
         print("Exception:", e)
         print("Traceback:")
         traceback.print_exc()
@@ -149,7 +122,7 @@ def add_user():
         return {"error": str(e)}, 500
 
 # update user info
-@app.route("/update_user", methods=["PUT"])
+@app.route("/api/update_user", methods=["PUT"])
 def update_user():
     data = request.get_json()
     user_id = data.get("user_id")
@@ -183,14 +156,14 @@ def update_user():
     try:
         database.session.commit()
         return {"message": "User updated successfully"}
+    
     except Exception as e:
         database.session.rollback()
+        print("ERROR IN /api/update_user:", e)
         return {"error": str(e)}, 500
 
-
-
 # endpoint verifies logins
-@app.route("/login", methods=["POST"])
+@app.route("/api/login", methods=["POST"])
 def login():
     try:
 
@@ -231,11 +204,48 @@ def login():
         return {"message": "Login successful", "user": user_data}, 200
     
     except Exception as e:
-        print("ERROR in /login", e)
+        database.session.rollback()
+        print("ERROR in /api/login", e)
+        return {"error": str(e)}, 500
+
+''' Admin backend routes '''
+
+# get/view users from user table
+@app.route("/api/users")
+def users():
+    try:
+        # get all users from table
+        all_users = User.query.all()
+
+        # list that will store user objects and will be returned to display
+        user_list = []
+
+        # iterate over every row in user table
+        for user in all_users:
+            # create a dictionary with user info for each row
+            user_dict = {
+                "user_id": user.user_id,
+                "user_type": user.user_type.value,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "email": user.email,
+                "password": user.password,
+                "phone_number": user.phone_number,
+                "address":user.address,
+            }
+
+            # append each user object into list
+            user_list.append(user_dict)
+        
+        return {"users": user_list}
+    
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /api/users:", e)
         return {"error": str(e)}, 500
 
 # retrieve all products in the database
-@app.route("/products", methods=["GET"])
+@app.route("/api/products", methods=["GET"])
 def get_products():
     try: 
         # equivalent to joining product and seller tables in raw SQL
@@ -262,11 +272,115 @@ def get_products():
         return jsonify({"products": products_list})
     
     except Exception as e:
-        print("ERROR IN /products")
+        database.session.rollback()
+        print("ERROR IN /api/products")
         return {"error": str(e)}, 500
     
+# get/view carts from cart table (admin)
+@app.route("/api/carts")
+def get_cart():
+    try:
+        # get all carts from table AND join it with user to get the customer's name
+        all_carts = Cart.query.options(joinedload(Cart.customer),joinedload(Cart.cart_items)).all()
+
+        # list that will store cart objects and will be returned to display
+        cart_list = []
+
+        # iterate over every row in cart table
+        for cart in all_carts:
+            # create a dictionary with cart info for each row
+            total_items = sum(item.quantity for item in cart.cart_items)
+            cart_list.append({
+                "cart_ID": cart.cart_id,
+                "customer_id": cart.customer_id,
+                "customer_name": f"{cart.customer.first_name} {cart.customer.last_name}",
+                "total_items": total_items,
+            })
+        
+        return {"carts": cart_list}
+    
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /api/carts:", e)
+        return {"error": str(e)}, 500
+    
+# see all cart-items taht exist in database (admin)
+@app.route("/api/cart-items/<int:cart_id>")
+def get_cart_items(cart_id):
+    try:
+        # join CartItem, Product, User
+        all_cart_items = CartItem.query.filter_by(cart_id=cart_id).options(joinedload(CartItem.product).joinedload(Product.seller)).all()
+
+        cart_items = []
+
+        # create cart item objects that contain data that needs to be displayed
+        for cart_item in all_cart_items:
+            cart_items.append({
+                "product_id": cart_item.product_id,
+                "quantity": cart_item.quantity,
+                "seller_id": cart_item.product.seller_id,
+                "seller": f"{cart_item.product.seller.first_name} {cart_item.product.seller.last_name}",
+
+            })
+        return {"cart_items": cart_items}
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /api/cart-items:", e)
+        return {"error": str(e)}, 500
+
+# get/view orders from CustomerOrder table(admin)
+@app.route("/api/orders")
+def get_orders_admin():
+    try:
+        # join Order, User
+        all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
+        orders_list = []
+
+        # create order objects that contain all data that needs to be displayed 
+        for order in all_orders:
+            orders_list.append({
+                "order_num": order.order_no,
+                "order_date": order.order_date.isoformat() if order.order_date else None,
+                "total": order.total_amount,
+                "status": order.status,
+                "customer_id": order.customer_id,
+                "customer_name": f"{order.customer.first_name} {order.customer.last_name}",
+            })
+        
+        return {"orders": orders_list}
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /api/orders", e)
+        return {"error": str(e)}, 500
+        
+# view all order items that exist in database (admin)
+@app.route("/api/order-items/<int:order_no>")
+def get_order_items(order_no):
+    try:
+        # join OrderItem, Product, User
+        all_order_items = OrderItem.query.filter_by(order_no=order_no).options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
+        order_items = []
+
+        # get all data that needs to be displayed in table
+        for order_item in all_order_items:
+            order_items.append({
+                "product_ID": order_item.product_id,
+                "qty": order_item.quantity,
+                "seller_id": order_item.product.seller_id,
+                "seller": f"{order_item.product.seller.first_name} {order_item.product.seller.last_name}",
+
+            })
+        return {"order_items": order_items}
+    
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /api/order-items:", e)
+        return {"error": str(e)}, 500 
+
+''' Seller backend routes '''
+
 # sellers can only view and edit products that they created/sell
-@app.route("/products/seller/<int:seller_id>", methods=["GET"])
+@app.route("/api/products/seller/<int:seller_id>", methods=["GET"])
 def get_seller_products(seller_id):
     try:
         # equivalent to joining product and seller tables in raw SQL
@@ -295,11 +409,12 @@ def get_seller_products(seller_id):
         return jsonify({"products": products_list})
     
     except Exception as e:
-        print("ERROR IN /products/seller")
+        database.session.rollback()
+        print("ERROR IN /api/products/seller")
         return {"error": str(e)}, 500
 
 # enable sellers to create a new product and store it into the database
-@app.route("/products", methods=["POST"])
+@app.route("/api/products", methods=["POST"])
 def create_product():
     try:
         # retrieves values from frontend UI
@@ -381,14 +496,14 @@ def create_product():
         }, 201
     
     except Exception as e:
-        print("ERROR IN /products POST:", str(e))
+        print("ERROR IN /api/products POST:", str(e))
         print("Traceback:")
         traceback.print_exc()
         database.session.rollback()
         return {"error": str(e)}, 500
 
 # allow sellers to update their product information
-@app.route("/products/<int:prod_id>", methods=["PUT"])
+@app.route("/api/products/<int:prod_id>", methods=["PUT"])
 def update_product(prod_id):
     try:
         data = request.json # extract json from HTTP request
@@ -428,12 +543,12 @@ def update_product(prod_id):
         return jsonify(product_data)
     
     except Exception as e:
-        print("ERROR IN /products PUT:", e)
+        print("ERROR IN /api/products PUT:", e)
         database.session.rollback()
         return {"error": str(e)}, 500   
     
 # allow sellers to delete their existing products
-@app.route("/products/<int:prod_id>", methods=["DELETE"])
+@app.route("/api/products/<int:prod_id>", methods=["DELETE"])
 def delete_product(prod_id):
     try:
         data = request.json # extract json from HTTP request
@@ -465,110 +580,131 @@ def delete_product(prod_id):
         return jsonify({"message": "Product deleted successfully"}), 200
     
     except Exception as e:
-        print("ERROR IN /products DELETE:", e)
+        print("ERROR IN /api/products DELETE:", e)
         database.session.rollback()
         return {"error": str(e)}, 500
     
-
-# get/view carts from cart table (admin)
-@app.route("/carts")
-def get_cart():
+# retrieve a specific sellers orders
+@app.route("/api/orders/seller/<int:seller_id>", methods=["GET"])
+def get_seller_orders(seller_id):
     try:
-        # get all carts from table AND join it with user to get the customer's name
-        all_carts = Cart.query.options(joinedload(Cart.customer),joinedload(Cart.cart_items)).all()
+        # does a query by selecting specific fields, joining tables, filtering certain conditions, and only displaying distinct rows
+        orders = database.session.query(
+            # equivalent to `SELECT order_num, total` in raw sql
+            CustomerOrder.order_no.label('order_num'), 
+            CustomerOrder.order_date,
+            CustomerOrder.total_amount.label('total'), 
+            CustomerOrder.status,
+            CustomerOrder.customer_id,
+            User.first_name,
+            User.last_name
+        ).join(
+            OrderItem, CustomerOrder.order_no == OrderItem.order_no
+        ).join(
+            Product, OrderItem.product_id == Product.product_id
+        ).join(
+            User, CustomerOrder.customer_id == User.user_id
+        ).filter(
+            Product.seller_id == seller_id
+        ).distinct().all()
 
-        # list that will store cart objects and will be returned to display
-        cart_list = []
+        orders_list = [] # initialize list to store order
 
-        # iterate over every row in cart table
-        for cart in all_carts:
-            # create a dictionary with cart info for each row
-            total_items = sum(item.quantity for item in cart.cart_items)
-            cart_list.append({
-                "cart_ID": cart.cart_id,
-                "customer_id": cart.customer_id,
-                "customer_name": f"{cart.customer.first_name} {cart.customer.last_name}",
-                "total_items": total_items,
-            })
-        
-        return {"carts": cart_list}
-    
-    except Exception as e:
-        print("ERROR IN /carts:", e)
-        return {"error": str(e)}, 500
-    
-# see all cart-items taht exist in database (admin)
-@app.route("/cart-items/<int:cart_id>")
-def get_cart_items(cart_id):
-    try:
-        # join CartItem, Product, User
-        all_cart_items = CartItem.query.filter_by(cart_id=cart_id).options(joinedload(CartItem.product).joinedload(Product.seller)).all()
-
-        cart_items = []
-
-        # create cart item objects that contain data that needs to be displayed
-        for cart_item in all_cart_items:
-            cart_items.append({
-                "product_id": cart_item.product_id,
-                "quantity": cart_item.quantity,
-                "seller_id": cart_item.product.seller_id,
-                "seller": f"{cart_item.product.seller.first_name} {cart_item.product.seller.last_name}",
-
-            })
-        return {"cart_items": cart_items}
-    except Exception as e:
-        print("ERROR IN /cart-items:", e)
-        return {"error": str(e)}, 500
-
-# get/view orders from CustomerOrder table(admin)
-@app.route("/orders")
-def get_orders_admin():
-    try:
-
-        # join Order, User
-        all_orders = CustomerOrder.query.options(joinedload(CustomerOrder.customer)).all()
-        orders_list = []
-
-        # create order objects that contain all data that needs to be displayed 
-        for order in all_orders:
+        # iterate through each order to retrieve its information
+        for order in orders:
+            customer_name = f"{order.first_name} {order.last_name}"
             orders_list.append({
-                "order_num": order.order_no,
-                "order_date": order.order_date,
-                "total": order.total_amount,
+                "order_num": order.order_num,
+                "order_date": order.order_date.isoformat() if order.order_date else None,
+                "total": float(order.total) if order.total else 0.0,
                 "status": order.status,
                 "customer_id": order.customer_id,
-                "customer_name": f"{order.customer.first_name} {order.customer.last_name}",
+                "customer_name": customer_name
             })
-        
-        return {"orders": orders_list}
+
+        # return it as a JSON
+        return jsonify({"orders": orders_list})
+
     except Exception as e:
-        print("ERROR IN /orders", e)
+        database.session.rollback()
+        print(f"ERROR IN /api/orders/seller: {e}")
         return {"error": str(e)}, 500
-        
-# view all order items that exist in database (admin)
-@app.route("/order-items/<int:order_no>")
-def get_order_items(order_no):
+
+# the order items of a certain order from a specified seller
+@app.route("/api/orders/<int:order_num>/seller/<int:seller_id>/items", methods=["GET"])
+def get_seller_order_items(order_num, seller_id):
     try:
-        # join OrderItem, Product, User
-        all_order_items = OrderItem.query.filter_by(order_no=order_no).options(joinedload(OrderItem.product).joinedload(Product.seller)).all()
-        order_items = []
+        # does a query to select fields, join tables, and filter conditions
+        order_items = database.session.query(
+            # equivalent to `SELECT product_ID, qty` in raw sql
+            OrderItem.product_id.label('product_ID'),
+            OrderItem.quantity.label('qty'),
+            Product.product_name
+        ).join(
+            Product, OrderItem.product_id == Product.product_id
+        ).filter(
+            OrderItem.order_no == order_num,
+            Product.seller_id == seller_id
+        ).all()
 
-        # get all data that needs to be displayed in table
-        for order_item in all_order_items:
-            order_items.append({
-                "product_ID": order_item.product_id,
-                "qty": order_item.quantity,
-                "seller_id": order_item.product.seller_id,
-                "seller": f"{order_item.product.seller.first_name} {order_item.product.seller.last_name}",
+        # validates order items
+        if not order_items:
+            return jsonify({"error": "Order not found or you don't have permission to view it"}), 404
 
+        items_list = [] # initialize list to store order items
+
+        # iterate through each order item and add its respective information
+        for item in order_items:
+            items_list.append({
+                "product_ID": item.product_ID,
+                "qty": item.qty,
+                "product_name": item.product_name
             })
-        return {"order_items": order_items}
-    except Exception as e:
-        print("ERROR IN /cart-items:", e)
-        return {"error": str(e)}, 500 
+            
+        # return as a JSON
+        return jsonify({
+            "order_items": items_list, 
+            "order_num": order_num
+        })
     
+    except Exception as e:
+        database.session.rollback()
+        print(f"ERROR IN /api/orders/seller/items: {e}")
+        return {"error": str(e)}, 500
+    
+# update the order status of a specific order
+@app.route("/api/orders/<int:order_num>/status", methods=["PUT"])
+def update_order_status(order_num):
+    try:
+        data = request.get_json() # retrieve data as a JSON
+        new_status = data.get("status") # specifically extract the status
+
+        # error if invalid status
+        if new_status not in ["ordered", "shipped", "delivered"]:
+            return {"error": "Invalid status"}, 400
+
+        # retrieve the order number with the updated status
+        order = CustomerOrder.query.filter_by(order_no=order_num).first()
+
+        # error if invalid ordder
+        if not order:
+            return {"error": "Order not found"}, 404
+
+        # update the order status with the new status
+        order.status = new_status
+        database.session.commit()
+
+        return {"message": "Status updated successfully"}
+
+    except Exception as e:
+        database.session.rollback()
+        print("ERROR IN /api/orders/status:", e)
+        return {"error": str(e)}, 500
+
+''' Customer backend routes '''
+
 # get a specific customer's cart
-@app.route("/cart/customer/<int:customer_id>", methods=["GET"])
+@app.route("/api/cart/customer/<int:customer_id>", methods=["GET"])
 def get_customer_cart(customer_id):
     try:
         # retrieve the cart from the database
@@ -603,11 +739,12 @@ def get_customer_cart(customer_id):
         return {"items": items_list}
 
     except Exception as e:
-        print("ERROR IN /cart:", e)
+        database.session.rollback()
+        print("ERROR IN /api/cart/customer:", e)
         return {"error": str(e)}, 500
 
 # allows customers to add items to their cart    
-@app.route("/cart/customer/<int:customer_id>", methods=["POST"])
+@app.route("/api/cart/customer/<int:customer_id>", methods=["POST"])
 def add_to_cart(customer_id):
     try:
         data = request.get_json() 
@@ -676,11 +813,11 @@ def add_to_cart(customer_id):
 
     except Exception as e:
         database.session.rollback()
-        print("ERROR IN /cart POST:", e)
+        print("ERROR IN /api/cart/customer POST:", e)
         return {"error": str(e)}, 500
     
 # allows users to update the quantity of an item in their cart    
-@app.route("/cart/customer/<int:customer_id>", methods=["PUT"])
+@app.route("/api/cart/customer/<int:customer_id>", methods=["PUT"])
 def update_cart_item(customer_id):
     try:
         data = request.get_json()
@@ -729,11 +866,11 @@ def update_cart_item(customer_id):
 
     except Exception as e:
         database.session.rollback()
-        print("ERROR IN /cart PUT:", e)
+        print("ERROR IN /api/cart/customer PUT:", e)
         return {"error": str(e)}, 500
 
 # allows customers to remove item from their cart
-@app.route("/cart/customer/<int:customer_id>", methods=["DELETE"])
+@app.route("/api/cart/customer/<int:customer_id>", methods=["DELETE"])
 def remove_from_cart(customer_id):
     try:
         data = request.get_json()
@@ -765,125 +902,11 @@ def remove_from_cart(customer_id):
         return {"message": "Item removed from cart successfully"}, 200
     except Exception as e:
         database.session.rollback()
-        print("ERROR IN /cart DELETE:", e)
-        return {"error": str(e)}, 500
-    
-# retrieve a specific sellers orders
-@app.route("/orders/seller/<int:seller_id>", methods=["GET"])
-def get_seller_orders(seller_id):
-    try:
-        # does a query by selecting specific fields, joining tables, filtering certain conditions, and only displaying distinct rows
-        orders = database.session.query(
-            # equivalent to `SELECT order_num, total` in raw sql
-            CustomerOrder.order_no.label('order_num'), 
-            CustomerOrder.order_date,
-            CustomerOrder.total_amount.label('total'), 
-            CustomerOrder.status,
-            CustomerOrder.customer_id,
-            User.first_name,
-            User.last_name
-        ).join(
-            OrderItem, CustomerOrder.order_no == OrderItem.order_no
-        ).join(
-            Product, OrderItem.product_id == Product.product_id
-        ).join(
-            User, CustomerOrder.customer_id == User.user_id
-        ).filter(
-            Product.seller_id == seller_id
-        ).distinct().all()
-
-        orders_list = [] # initialize list to store order
-
-        # iterate through each order to retrieve its information
-        for order in orders:
-            customer_name = f"{order.first_name} {order.last_name}"
-            orders_list.append({
-                "order_num": order.order_num,
-                "order_date": order.order_date.isoformat() if order.order_date else None,
-                "total": float(order.total) if order.total else 0.0,
-                "status": order.status,
-                "customer_id": order.customer_id,
-                "customer_name": customer_name
-            })
-
-        # return it as a JSON
-        return jsonify({"orders": orders_list})
-
-    except Exception as e:
-        print(f"ERROR IN /orders/seller: {e}")
-        return {"error": str(e)}, 500
-
-# the order items of a certain order from a specified seller
-@app.route("/orders/<int:order_num>/seller/<int:seller_id>/items", methods=["GET"])
-def get_seller_order_items(order_num, seller_id):
-    try:
-        # does a query to select fields, join tables, and filter conditions
-        order_items = database.session.query(
-            # equivalent to `SELECT product_ID, qty` in raw sql
-            OrderItem.product_id.label('product_ID'),
-            OrderItem.quantity.label('qty'),
-            Product.product_name
-        ).join(
-            Product, OrderItem.product_id == Product.product_id
-        ).filter(
-            OrderItem.order_no == order_num,
-            Product.seller_id == seller_id
-        ).all()
-
-        # validates order items
-        if not order_items:
-            return jsonify({"error": "Order not found or you don't have permission to view it"}), 404
-
-        items_list = [] # initialize list to store order items
-
-        # iterate through each order item and add its respective information
-        for item in order_items:
-            items_list.append({
-                "product_ID": item.product_ID,
-                "qty": item.qty,
-                "product_name": item.product_name
-            })
-            
-        # return as a JSON
-        return jsonify({
-            "order_items": items_list, 
-            "order_num": order_num
-        })
-    
-    except Exception as e:
-        print(f"ERROR IN /orders/seller/items: {e}")
-        return {"error": str(e)}, 500
-    
-# update the order status of a specific order
-@app.route("/orders/<int:order_num>/status", methods=["PUT"])
-def update_order_status(order_num):
-    try:
-        data = request.get_json() # retrieve data as a JSON
-        new_status = data.get("status") # specifically extract the status
-
-        # error if invalid status
-        if new_status not in ["ordered", "shipped", "delivered"]:
-            return {"error": "Invalid status"}, 400
-
-        # retrieve the order number with the updated status
-        order = CustomerOrder.query.filter_by(order_no=order_num).first()
-
-        # error if invalid ordder
-        if not order:
-            return {"error": "Order not found"}, 404
-
-        # update the order status with the new status
-        order.status = new_status
-        database.session.commit()
-
-        return {"message": "Status updated successfully"}
-
-    except Exception as e:
-        print(f"ERROR IN update_order_status: {e}")
+        print("ERROR IN /api/cart/customer DELETE:", e)
         return {"error": str(e)}, 500
 
 # retrieve orders from a specific customer
-@app.route("/orders/customer/<int:customer_id>", methods=["GET"])
+@app.route("/api/orders/customer/<int:customer_id>", methods=["GET"])
 def get_customer_orders(customer_id):
     try:
         # does a query by selecting specific fields, joining tables, filtering certain conditions, and only displaying distinct rows
@@ -926,11 +949,12 @@ def get_customer_orders(customer_id):
         return jsonify({"orders": orders_list})
 
     except Exception as e:
-        print(f"ERROR IN /orders/seller: {e}")
+        database.session.rollback()
+        print(f"ERROR IN /api/orders/customer: {e}")
         return {"error": str(e)}, 500
     
 # retrieve order items from a specific order
-@app.route("/order_items/order/<int:order_num>", methods=["GET"])
+@app.route("/api/order_items/order/<int:order_num>", methods=["GET"])
 def get_customer_order_items(order_num):
     try:
         order = CustomerOrder.query.get(order_num)
@@ -963,7 +987,8 @@ def get_customer_order_items(order_num):
         })
 
     except Exception as e:
-        print(f"ERROR IN /order_items/orders: {e}")
+        database.session.rollback()
+        print(f"ERROR IN /api/order_items/orders: {e}")
         return {"error": str(e)}, 500
     
 # allows customer's to checkout products in their cart    
@@ -1058,17 +1083,8 @@ def checkout(customer_id):
 
     except Exception as e:
         database.session.rollback()
-        print("ERROR IN /checkout:", e)
+        print("ERROR IN /api/checkout:", e)
         return {"error": str(e)}, 500
-
-# temporary replace this with something else
-@app.route("/", methods=['POST', 'GET'])
-def index():
-    if request.method == 'POST':
-        user = request.form['name']
-        return redirect(url_for('success', name=user))
-    return render_template('index.html')
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

@@ -108,11 +108,14 @@ export default function SellerStickerInfo({
 
     // connect to the backend to delete the product
     try {
-      const res = await fetch(`http://localhost:5001/products/${productId}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sellerId: sellerId }),
-      });
+      const res = await fetch(
+        `http://localhost:5001/api/products/${productId}`,
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sellerId: sellerId }),
+        }
+      );
 
       // error connecting to backend
       if (!res.ok) {
