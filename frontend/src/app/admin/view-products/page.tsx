@@ -61,15 +61,9 @@ export default function ViewProducts() {
         case "descProdName":
           return b.name.localeCompare(a.name);
         case "ascPrice":
-          return (
-            parseFloat(a.price.replace("$", "")) -
-            parseFloat(b.price.replace("$", ""))
-          );
+          return a.price - b.price;
         case "descPrice":
-          return (
-            parseFloat(b.price.replace("$", "")) -
-            parseFloat(a.price.replace("$", ""))
-          );
+          return b.price - a.price;
         case "ascStock":
           return Number(a.stock) - Number(b.stock);
         case "descStock":

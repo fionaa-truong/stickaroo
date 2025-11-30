@@ -76,17 +76,18 @@ set autocommit=0;
 
 INSERT INTO `cart_item` (cart_id, product_id, quantity) VALUES
 (1,1,2),
-(1,3,1),
-
-(2,4,1),
-(2,2,1),
-
-(3,5,3);
-
-commit;
+(1,6,1),
+(1,7,1),
+(2,1,1),
+(2,3,2),
+(2,7,1),
+(3,3,5),
+(3,4,1),
+(3,5,3),
+(3,6,1);
 /*!40000 ALTER TABLE `cart_item` ENABLE KEYS */;
 UNLOCK TABLES;
-
+commit;
 
 --
 -- Table structure for table `customer_order`
@@ -116,11 +117,12 @@ LOCK TABLES `customer_order` WRITE;
 /*!40000 ALTER TABLE `customer_order` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `customer_order` VALUES
-(1,'2025-11-25',12.48,'delivered',3),
-(2,'2025-11-25',16.24,'shipped',6), 
-(3,'2025-11-25',21.75,'ordered',7),
-(4,'2025-11-26',4.99,'ordered',3),  
-(5,'2025-11-27',14.75,'shipped',6);
+(1,'2024-11-30',12.48,'delivered',3),
+(2,'2025-01-20',16.24,'delivered',6),
+(3,'2025-05-11',21.75,'shipped',7),
+(4,'2025-09-26',4.99,'shipped',3),
+(5,'2025-10-27',14.75,'shipped',6),
+(6,'2025-11-30',53.19,'ordered',6);
 /*!40000 ALTER TABLE `customer_order` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -155,21 +157,18 @@ set autocommit=0;
 INSERT INTO order_item VALUES
 (1,1,2),
 (1,3,1),
-
-(2,4,1),
 (2,2,1),
-
+(2,4,1),
 (3,5,3),
-
 (4,1,1),
-
+(5,3,2),
 (5,4,1),
-(5,3,2);
-
-commit;
+(6,2,5),
+(6,4,1),
+(6,7,1);
 /*!40000 ALTER TABLE `order_item` ENABLE KEYS */;
 UNLOCK TABLES;
-
+commit;
 
 --
 -- Table structure for table `payment`
@@ -199,13 +198,13 @@ ALTER TABLE `payment` DISABLE KEYS;
 SET autocommit=0;
 
 INSERT INTO `payment` (payment_id, order_no, payment_date, payment_type) VALUES
-(1,1,'2025-10-19','card'),
-(2,2,'2025-09-03','card'),
-(3,3,'2025-03-25','card'),
-(4,4,'2025-06-12','card'),
-(5,5,'2025-11-27','card');
-
-ALTER TABLE `payment` ENABLE KEYS;
+(1,1,'2024-11-30','card'),
+(2,2,'2025-01-20','card'),
+(3,3,'2025-05-11','card'),
+(4,4,'2025-09-26','card'),
+(5,5,'2025-10-27','card'),
+(6,6,'2025-11-30','card');
+/*!40000 ALTER TABLE `payment` ENABLE KEYS */;
 UNLOCK TABLES;
 COMMIT;
 
@@ -243,11 +242,12 @@ INSERT INTO `product` (product_id, product_name, price, stock, image_url, seller
 (2, 'Fred', 6.49, 15, '1763955463_3e8dfbe2_fred_stk.png', 4),
 (3, 'Capybara', 2.50, 30, '1764011735_541c4638_capybara_stk.png', 8),
 (4, 'Samoyed', 9.75, 10, '1764057233_3a929d5a_samoyed_stk.png', 9),
-(5, 'Shiba', 7.25, 12, '1764057273_912723ee_shiba_stk.png', 9);
-
-commit;
+(5, 'Shiba', 7.25, 12, '1764057273_912723ee_shiba_stk.png', 9),
+(6,'froggy',3.29,2,'1764535925_4b85cb46_frog_stk.png',2),
+(7,'Kevin',10.99,-1,'1764536021_cc01c1c0_Kevin.PNG',2);
 /*!40000 ALTER TABLE `product` ENABLE KEYS */;
 UNLOCK TABLES;
+commit;
 
 --
 -- Table structure for table `user`
@@ -277,15 +277,15 @@ LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `user` VALUES
-(1,'ADMIN','fred@example.com','111-111-1111','471 CPSC cres','flies','Fred','Jr'),
+(1,'ADMIN','fred@example.com','111-111-1111','471 CPSC cres','flies+','Fred','Jr'),
 (2,'SELLER','spongebob@example.com','222-222-2222','124 Conch st','gary','Spongebob','Square Pants'),
-(3,'CUSTOMER','patrick@example.com','333-333-3333','120 Conch st','rock','Patrick','Star'),
-(4,'SELLER','sandy@example.com','444-444-4444','126 Conch st','tree','Sandy','Cheeks'),
-(5,'ADMIN','plankton@example.com','555-555-5555','Chum Bucket','secret','Sheldon','Plankton'),
-(6,'CUSTOMER','mrkrabs@example.com','666-666-6666','Krust Krab','peanuts','Eugene','Krabs'),
-(7,'CUSTOMER','squidward@example.com','777-777-7777','122 Conch st','clarinet','Squidward','Tentacles'),
-(8,'SELLER','snoopy@example.com','888-888-8888','Dog House','peanuts','Snoopy','Von Peanuts'),
-(9,'SELLER','charlie@example.com','666-666-6666','Santa Rosa','peanuts','Charlie','Brown');
+(3,'CUSTOMER','snoopy@example.com','888-888-8888','Dog House','peanuts','Snoopy','Von Peanuts'),
+(4,'SELLER','squidward@example.com','777-777-7777','122 Conch st','clarinet','Squidward','Tentacles'),
+(5,'ADMIN','charlie@example.com','666-666-6666','Santa Rosa','peanuts','Charlie','Brown'),
+(6,'CUSTOMER','plankton@example.com','555-555-5555','Chum Bucket','secret','Sheldon','Plankton'),
+(7,'CUSTOMER','sandy@example.com','444-444-4444','126 Conch st','tree','Sandy','Cheeks'),
+(8,'SELLER','patrick@example.com','333-333-3333','120 Conch st','rock','Patrick','Star'),
+(9,'SELLER','mrkrabs@example.com','666-666-6666','Krust Krab','peanuts','Eugene','Krabs');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -298,4 +298,4 @@ commit;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-11-25 01:27:54
+-- Dump completed on 2025-11-30 02:31:18

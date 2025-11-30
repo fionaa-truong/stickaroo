@@ -205,11 +205,26 @@ export default function ViewOrders() {
 
   // user is not logged in
   if (!user) {
-    <div className="flex flex-col items-center justify-center">
-      <h1 className="mt-5 text-2xl text-red-600">
-        Please log in to view your orders!
-      </h1>
-    </div>;
+    return (
+      <div className="flex flex-col items-center justify-center">
+        <h1 className="mt-5 text-2xl text-red-600">
+          Please log in to view your orders!
+        </h1>
+      </div>
+    );
+  }
+
+  if (orders.length <= 0) {
+    return (
+      <div className="my-8 flex flex-col gap-10">
+        <h1 className="text-center text-3xl font-bold tracking-wider text-magenta">
+          View Orders
+        </h1>
+        <p className="text-center text-2xl text-taffy">
+          No order history found for Seller ID: {sellerId}
+        </p>
+      </div>
+    );
   }
 
   return (

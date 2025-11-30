@@ -155,11 +155,13 @@ export default function NewProduct() {
 
   // user not logged in
   if (!user) {
-    <div className="flex flex-col items-center justify-center">
-      <h1 className="mt-5 text-2xl text-red-600">
-        Please log in to add products!
-      </h1>
-    </div>;
+    return (
+      <div className="flex flex-col items-center justify-center">
+        <h1 className="mt-5 text-2xl text-red-600">
+          Please log in to add products!
+        </h1>
+      </div>
+    );
   }
 
   return (

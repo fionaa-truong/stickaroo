@@ -2,22 +2,24 @@
 
 ## Overview
 
-Stickaroo is an online marketplace where customers can purchase stickers and trinkets from independent artists. Similar to Etsy, the platform connects buyers and sellers through a user-friendly, intuitive shopping and selling experience. Customers can browse products, add items to their shopping cart, view their order information, and track their orders. Sellers can upload their products, manage product inventory, fulfil orders, and manage their own ‘store’ within the platform. The web app will support multiple sellers, shopping carts, and integrated in-app payments.
+Stickaroo is an online marketplace where customers can purchase stickers from independent artists. The platform connects buyers and sellers through a user-friendly, intuitive shopping and selling experience. Customers can browse products, add items to their shopping cart, view their order information, and track their orders. Sellers can upload their products, manage product inventory, fulfill orders, and manage their own ‘store’ within the platform. The web app supports multiple sellers, shopping carts, orders from different sellers, and integrated in-app payments.
 
-Our team is developing a database to manage the behind-the-scenes operations of the marketplace. This includes storing customer accounts, seller profiles, product listings, carts, orders, and payment information. Our vision is to integrate this database into a seamless Python-based web application where artists can showcase their designs and customers can easily browse and purchase products.
+Our team is developing a database to manage the behind-the-scenes operations of the Stickaroo marketplace. This includes storing customer accounts, seller profiles, product listings, carts, orders, and payment information. Our vision is to integrate this database into a seamless Python-based backend and TypeScript web application where artists can showcase their designs and customers can easily browse and purchase products.
 
 ---
 
-## Instructions
+This project uses a Docker container. Although not mandatory, it is highly recommended to make your development process smoother and easier!
+
+Start by cloning the Repository
+
+```bash
+git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
+cd cpsc471-project
+```
+
+## Instructions with Docker
 
 - Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-
-### VSCode Plugins:
-
-- https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
-- https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
-- https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss
-- https://marketplace.visualstudio.com/items/?itemName=ms-azuretools.vscode-docker
 
 ### 1. Running the Docker container
 
@@ -29,7 +31,7 @@ docker compose up --build
 
 - Alternatively, right click on the docker-compose.yml file and press "compose up"
 
-### 3. Verify Container Status
+### 2. Verify Container Status
 
 ```bash
 docker ps
@@ -42,14 +44,13 @@ docker ps
 
 ### 4. Accessing the React frontend and Flask API
 
-- React frontend: http://localhost:3001
+- React frontend: http://localhost:3000
 - Flask backend: http://localhost:5001
 
 ### 5. Running the MariaDB Image Container
 
 - `docker exec -it cpsc471-project-db-1 mariadb -u myuser -p`
 - The password for `myuser` can be found in the `.env` file
-- It is best to avoid using the `root` user!
 
 ### 5.1. Viewing Databases/Tables
 
@@ -61,25 +62,24 @@ docker ps
 
 - `USE <database_name>`
 
-### 6. Stopping Containers
+### 6. Useful Docker commands
 
-- Run the following in bash terminal:
-
-```bash
-docker compose down
-```
-
-- Alternatively, right click on the docker-compose.yml file and press "compose down"
-
-### Ensure that you _rebuild_ after changes to update the Docker images!
+- To _rebuild_ after backend changes and update the Docker images, run the following in bash terminal:
 
 ```bash
 docker compose down
 docker compose up
 ```
 
-- DO NOT use the `-v` flag unless you want to _wipe_ the database
-- Changing Flask code DOES NOT require the `--build` flag
+- Alternative 1: Instead of restarting the entire Docker container, you can run `docker compose restart backend` to rebuild backend changes!
+- Alternative 2: Right click on the docker-compose.yml file and press `compose down`, followed by `compose up`
+
+- If there was a change made to the dump file, or you want to _wipe_ your local database, use the following commands:
+
+```bash
+docker compose down -v
+docker compose up --build
+```
 
 ## Instructions to use without Docker
 
@@ -97,20 +97,13 @@ docker compose up
 
 ### Backend Setup Instructions
 
-#### 1. Clone the Repository
-
-```bash
-git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
-cd cpsc471-project
-```
-
-#### 2. Create a Virtual Environment
+#### 1. Create a Virtual Environment
 
 ```bash
 python3 -m venv venv
 ```
 
-#### 3. Activate Virtual Environment
+#### 2. Activate Virtual Environment
 
 **Windows**
 
@@ -130,7 +123,7 @@ source venv/bin/activate
 pip install flask
 ```
 
-#### 5. Run the App
+#### 3. Run the App
 
 ```bash
 python app.py
