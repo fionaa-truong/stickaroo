@@ -1094,7 +1094,7 @@ def checkout(customer_id):
         print("ERROR IN /api/checkout:", e)
         return {"error": str(e)}, 500
 
-
+# page to add payment
 @app.route("/payments/add")
 def payments_add_page():
     return render_template("payment_form.html")
@@ -1130,14 +1130,16 @@ def create_payment():
         if payment_type not in PaymentType.__members__:
             return {"error": f"Invalid payment_type. Allowed: {[e.name for e in PaymentType]}"}, 400
 
+        # get corresponding payment type from enum
         payment_enum = PaymentType[payment_type]
 
-        
+        # create new Payment object/row
         new_payment = Payment(
             order_no=order_no,
             payment_type=payment_enum
         )
 
+        # insert into table
         database.session.add(new_payment)
         database.session.commit()
 
@@ -1156,9 +1158,6 @@ def create_payment():
         database.session.rollback()
         return {"error": str(e)}, 500
     
-@app.route("/payments/view")
-def payments_list_page():
-    return render_template("payments_list.html")
 
 # display all payments currently on the table
 @app.route("/api/payments", methods=["GET"])
@@ -1185,12 +1184,12 @@ def get_all_payments():
         return {"error": str(e)}, 500
 
 
-
+# load page on flask to check payment details for specific order
 @app.route("/payments/check")
 def payments_check_page():
     return render_template("payment_detail.html")
 
-# get payment for specific order? check if an order is paid
+# view payment for specific order
 @app.route("/api/payments/<int:order_no>", methods=["GET"])
 def get_payment_by_order(order_no):
     try:
@@ -1208,6 +1207,7 @@ def get_payment_by_order(order_no):
         # unpacks tuple
         payment_data, user_data = payment
         
+        # return object, which include details of payment for specific order
         return {
             "customer_name": f"{user_data.first_name} {user_data.last_name}",
             "payment_id": payment_data.payment_id,
