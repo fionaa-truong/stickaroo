@@ -354,6 +354,15 @@ def get_orders_admin():
         print("ERROR IN /api/orders", e)
         return {"error": str(e)}, 500
         
+# retrieve all order numbers only, used for payment input
+@app.route("/api/orders/simple", methods=["GET"])
+def get_simple_orders():
+    try:
+        orders = CustomerOrder.query.all()
+        return [{"order_no": o.order_no} for o in orders], 200
+    except Exception as e:
+        return {"error": str(e)}, 500
+    
 # view all order items that exist in database (admin)
 @app.route("/api/order-items/<int:order_no>")
 def get_order_items(order_no):
@@ -1115,10 +1124,14 @@ def create_payment():
             return {"error": "This order already has a payment"}, 400
         
         # check if valid payment type
-        try:
-            payment_enum = PaymentType[payment_type.upper()]
-        except KeyError:
-            return {"error": f"Invalid payment_type. Allowed: {[e.value for e in PaymentType]}"}, 400
+        payment_type = payment_type.upper()   # normalize user input to NAME format
+
+        # validate that the name exists
+        if payment_type not in PaymentType.__members__:
+            return {"error": f"Invalid payment_type. Allowed: {[e.name for e in PaymentType]}"}, 400
+
+        payment_enum = PaymentType[payment_type]
+
         
         new_payment = Payment(
             order_no=order_no,

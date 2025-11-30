@@ -7,12 +7,41 @@
 
 <h1>Check Payment for an Order</h1>
 
-<input type="number" id="order_no" placeholder="Enter Order No">
+<label for="order_no">Select Existing Order:</label>
+<select id="order_no"></select>
+
 <button onclick="lookupPayment()">Check</button>
 
 <pre id="output" style="margin-top:20px; background:#eee; padding:10px;"></pre>
 
 <script>
+// Load order numbers into dropdown on page load
+window.onload = function () {
+    fetch("/api/orders/simple")
+        .then(res => res.json())
+        .then(data => {
+            const dropdown = document.getElementById("order_no");
+            dropdown.innerHTML = ""; // clear existing options
+
+            if (data.length === 0) {
+                const opt = document.createElement("option");
+                opt.textContent = "No orders found";
+                opt.disabled = true;
+                opt.selected = true;
+                dropdown.appendChild(opt);
+                return;
+            }
+
+            data.forEach(order => {
+                const option = document.createElement("option");
+                option.value = order.order_no;
+                option.textContent = `Order #${order.order_no}`;
+                dropdown.appendChild(option);
+            });
+        })
+        .catch(err => console.error("Error loading orders:", err));
+};
+
 function lookupPayment() {
     const orderNo = document.getElementById("order_no").value;
 
