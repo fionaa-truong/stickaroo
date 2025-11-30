@@ -75,15 +75,12 @@ LOCK TABLES `cart_item` WRITE;
 set autocommit=0;
 
 INSERT INTO `cart_item` (cart_id, product_id, quantity) VALUES
--- cart 1
 (1,1,2),
 (1,3,1),
 
--- cart 2
 (2,4,1),
 (2,2,1),
 
--- cart 3
 (3,5,3);
 
 commit;
@@ -202,10 +199,10 @@ ALTER TABLE `payment` DISABLE KEYS;
 SET autocommit=0;
 
 INSERT INTO `payment` (payment_id, order_no, payment_date, payment_type) VALUES
-(1,1,'2025-11-25','card'),
-(2,2,'2025-11-25','card'),
-(3,3,'2025-11-25','card'),
-(4,4,'2025-11-26','card'),
+(1,1,'2025-10-19','card'),
+(2,2,'2025-09-03','card'),
+(3,3,'2025-03-25','card'),
+(4,4,'2025-06-12','card'),
 (5,5,'2025-11-27','card');
 
 ALTER TABLE `payment` ENABLE KEYS;
@@ -280,14 +277,15 @@ LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `user` VALUES
-(3,'CUSTOMER','alice@example.com','111-111-1111','123 fake st','password','Alice','Eve'),
-(4,'SELLER','bob@example.com','222-222-2222','789 faker st','123','Bob','Billy'),
-(5,'ADMIN','fred@example.com','333-333-3333','456 fakest st','flies','Fred','Jr'),
-(6,'CUSTOMER','charlie@example.com','444-444-4444','1770 James Street','peanuts','Charlie','Brown'),
-(7,'CUSTOMER','jane@example.com','555-555-5555','72 real blvd','mypassword456','Jane','Doe'),
-(8,'SELLER','adam@example.com','666-666-6666','423 realer blvd','789','Adam','Smith'),
-(9,'SELLER','olivia@example.com','777-777-7777','754 realest blvd','321','Olivia','Smith'),
-(10,'ADMIN','goob@example.com','888-888-8888','471 cpsc cres','secure99','goob','super');
+(1,'ADMIN','fred@example.com','111-111-1111','471 CPSC cres','flies','Fred','Jr'),
+(2,'SELLER','spongebob@example.com','222-222-2222','124 Conch st','gary','Spongebob','Square Pants'),
+(3,'CUSTOMER','patrick@example.com','333-333-3333','120 Conch st','rock','Patrick','Star'),
+(4,'SELLER','sandy@example.com','444-444-4444','126 Conch st','tree','Sandy','Cheeks'),
+(5,'ADMIN','plankton@example.com','555-555-5555','Chum Bucket','secret','Sheldon','Plankton'),
+(6,'CUSTOMER','mrkrabs@example.com','666-666-6666','Krust Krab','peanuts','Eugene','Krabs'),
+(7,'CUSTOMER','squidward@example.com','777-777-7777','122 Conch st','clarinet','Squidward','Tentacles'),
+(8,'SELLER','snoopy@example.com','888-888-8888','Dog House','peanuts','Snoopy','Von Peanuts'),
+(9,'SELLER','charlie@example.com','666-666-6666','Santa Rosa','peanuts','Charlie','Brown');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;

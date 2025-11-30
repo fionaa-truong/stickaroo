@@ -295,7 +295,12 @@ export default function Cart() {
                       {item.product_name}
                     </p>
                     <p className="text-lg text-taffy">{item.seller_name}</p>
-                    <p className="text-lg text-taffy">Stock: {item.stock}</p>
+                    <p className="text-lg text-taffy">
+                      Stock:{" "}
+                      {item.stock > 0
+                        ? item.stock
+                        : "This item is no longer available :("}
+                    </p>
                   </div>
                 </div>
 
@@ -310,6 +315,7 @@ export default function Cart() {
                     value={item.quantity}
                     onChange={(e) => updateQuantity(i, Number(e.target.value))}
                     className="mt-2 w-14 rounded-xl border-2 border-grape-jelly bg-lavender p-1 text-center text-grape-jelly"
+                    disabled={item.stock <= 0}
                   >
                     {Array.from({ length: item.stock }, (_, n) => n + 1).map(
                       (num) => (
