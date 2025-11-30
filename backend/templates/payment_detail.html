@@ -5,6 +5,7 @@
 </head>
 <body>
 
+    <!--  Users can check payment details of specific order -->
 <h1>Check Payment for an Order</h1>
 
 <label for="order_no">Select Existing Order:</label>
@@ -21,8 +22,9 @@ window.onload = function () {
         .then(res => res.json())
         .then(data => {
             const dropdown = document.getElementById("order_no");
-            dropdown.innerHTML = ""; // clear existing options
+            dropdown.innerHTML = "";
 
+            // if no orders
             if (data.length === 0) {
                 const opt = document.createElement("option");
                 opt.textContent = "No orders found";
@@ -32,6 +34,7 @@ window.onload = function () {
                 return;
             }
 
+            // dynamically render dropdown option for existing orders
             data.forEach(order => {
                 const option = document.createElement("option");
                 option.value = order.order_no;
@@ -42,6 +45,7 @@ window.onload = function () {
         .catch(err => console.error("Error loading orders:", err));
 };
 
+// loads the details of specific order
 function lookupPayment() {
     const orderNo = document.getElementById("order_no").value;
 

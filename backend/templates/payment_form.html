@@ -6,10 +6,12 @@
 <body>
     <h1>Create a Payment</h1>
 
+    <!--  -->
     <form onsubmit="submitPayment(event)">
         <label>Order Number:</label><br>
         <input type="number" id="order_no" required><br><br>
 
+        <!-- User selects payment type -->
         <label>Payment Type:</label><br>
         <select id="payment_type">
             <option value="CARD">Card</option>
@@ -21,18 +23,22 @@
     <p id="result"></p>
 
 <script>
+
+// submit payment records to databse
 function submitPayment(event) {
     event.preventDefault();
 
-    const payload = {
+    // take data from user input, other columns such as payment id is automatic
+    const details = {
         order_no: document.getElementById("order_no").value,
         payment_type: document.getElementById("payment_type").value
     };
 
+    // connect to the flask endpoint
     fetch("/api/payments", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(payload)
+        body: JSON.stringify(details)
     })
     .then(res => res.json())
     .then(data => {
