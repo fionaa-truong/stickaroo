@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload
 from werkzeug.utils import secure_filename
 import os
 from db import database
-from models import User, Product, UserType, Cart, CartItem, CustomerOrder, OrderItem
+from models import User, Product, UserType, Cart, CartItem, CustomerOrder, OrderItem, Payment, PaymentType
 
 app = Flask(__name__) # create an instance of the flask app
 CORS(app, origins=["http://localhost:3000"]) # page to access the UI
@@ -1084,6 +1084,114 @@ def checkout(customer_id):
         database.session.rollback()
         print("ERROR IN /api/checkout:", e)
         return {"error": str(e)}, 500
+
+# add payments to Payment table
+@app.route("/api/payments", methods=["POST"])
+def create_payment():
+    try:
+        data = request.get_json()
+
+        # retrieve order number and payment type for validity checks
+        order_no = data.get("order_no")
+        payment_type = data.get("payment_type")
+
+        # check if the order num and payment type were inputted properly
+        if not order_no or not payment_type:
+            return {"error": "order_no and payment_type not found"}, 400
+        
+        # check if order exists in the database
+        order = CustomerOrder.query.filter_by(order_no=order_no).first()
+
+        if not order:
+            return {"error": "order does not exist"}, 404
+        
+        # each order can only have up to one payment
+        if order.payment:
+            return {"error": "This order already has a payment"}, 400
+        
+        # check if valid payment type
+        try:
+            payment_enum = PaymentType(payment_type)
+        except ValueError:
+            return {"error": f"Invalid payment_type. Allowed: {[e.value for e in PaymentType]}"}, 400
+        
+        new_payment = Payment(
+            order_no=order_no,
+            payment_type=payment_enum
+        )
+
+        database.session.add(new_payment)
+        database.session.commit()
+
+        return{
+            "message": "Payment created successfully",
+            "payment": {
+                "payment_id": new_payment.payment_id,
+                "order_no": new_payment.order_no,
+                "payment_date": str(new_payment.payment_date),
+                "payment_type": new_payment.payment_type.value,
+            }
+        }, 201
+    
+    except Exception as e:
+        traceback.print_exc()
+        database.session.rollback()
+        return {"error": str(e)}, 500
+
+# display all payments currently on the table
+@app.route("/api/payments", methods=["GET"])
+def get_all_payments():
+    try:
+        # get all rows from PAyment table
+        payments = Payment.query.all()
+
+        # list to be returned with all payment objects
+        result = []
+
+        # create object for each instance of payment and stick it in the list to be returned
+        for p in payments:
+            result.append({
+                "payment_id": p.payment_id,
+                "order_no": p.order_no,
+                "payment_date": str(p.payment_date),
+                "payment_type": p.payment_type.value
+            })
+
+            return result, 200
+        
+    except Exception as e:
+        return {"error": str(e)}, 500
+
+
+# get payment for specific order? check if an order is paid
+@app.route("/api/payments/<int:order_no>", methods=["GET"])
+def get_payment_by_order(order_no):
+    try:
+        # join Payment, Order, User, to grab payment details and customer name for better readibility
+        payment = (database.session.query(Payment, User)
+                   .join(CustomerOrder, Payment.order_no == CustomerOrder.order_no)
+                   .join(User, User.user_id == CustomerOrder.customer_id)
+                   .filter_by(Payment.order_no==order_no)
+                   .first())
+
+        # check if payment exists
+        if not payment:
+            return {"error": "Payment not found for this order"}, 400
+        
+        # unpacks tuple
+        payment_data, user_data = payment
+        
+        return {
+            "customer_name": f"{user_data.first_name} {user_data.last_name}",
+            "payment_id": payment_data.payment_id,
+            "order_no": payment_data.order_no,
+            "payment_date": str(payment_data.payment_date),
+            "payment_type": payment_data.payment_type.value,
+        }, 200
+
+    except Exception as e:
+        return {"error": str(e)}, 500
+    
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
