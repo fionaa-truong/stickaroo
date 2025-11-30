@@ -1085,6 +1085,11 @@ def checkout(customer_id):
         print("ERROR IN /api/checkout:", e)
         return {"error": str(e)}, 500
 
+
+@app.route("/payments/add")
+def payments_add_page():
+    return render_template("payment_form.html")
+
 # add payments to Payment table
 @app.route("/api/payments", methods=["POST"])
 def create_payment():
@@ -1111,8 +1116,8 @@ def create_payment():
         
         # check if valid payment type
         try:
-            payment_enum = PaymentType(payment_type)
-        except ValueError:
+            payment_enum = PaymentType[payment_type.upper()]
+        except KeyError:
             return {"error": f"Invalid payment_type. Allowed: {[e.value for e in PaymentType]}"}, 400
         
         new_payment = Payment(
@@ -1137,6 +1142,10 @@ def create_payment():
         traceback.print_exc()
         database.session.rollback()
         return {"error": str(e)}, 500
+    
+@app.route("/payments/view")
+def payments_list_page():
+    return render_template("payments_list.html")
 
 # display all payments currently on the table
 @app.route("/api/payments", methods=["GET"])
@@ -1157,11 +1166,16 @@ def get_all_payments():
                 "payment_type": p.payment_type.value
             })
 
-            return result, 200
+        return result, 200
         
     except Exception as e:
         return {"error": str(e)}, 500
 
+
+
+@app.route("/payments/check")
+def payments_check_page():
+    return render_template("payment_detail.html")
 
 # get payment for specific order? check if an order is paid
 @app.route("/api/payments/<int:order_no>", methods=["GET"])
@@ -1171,7 +1185,7 @@ def get_payment_by_order(order_no):
         payment = (database.session.query(Payment, User)
                    .join(CustomerOrder, Payment.order_no == CustomerOrder.order_no)
                    .join(User, User.user_id == CustomerOrder.customer_id)
-                   .filter_by(Payment.order_no==order_no)
+                   .filter(Payment.order_no==order_no)
                    .first())
 
         # check if payment exists

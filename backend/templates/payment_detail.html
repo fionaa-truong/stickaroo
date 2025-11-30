@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment Lookup</title>
+</head>
+<body>
+
+<h1>Check Payment for an Order</h1>
+
+<input type="number" id="order_no" placeholder="Enter Order No">
+<button onclick="lookupPayment()">Check</button>
+
+<pre id="output" style="margin-top:20px; background:#eee; padding:10px;"></pre>
+
+<script>
+function lookupPayment() {
+    const orderNo = document.getElementById("order_no").value;
+
+    fetch(`/api/payments/${orderNo}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("output").innerText =
+                JSON.stringify(data, null, 2);
+        })
+        .catch(err => alert("Error: " + err));
+}
+</script>
+
+</body>
+</html>

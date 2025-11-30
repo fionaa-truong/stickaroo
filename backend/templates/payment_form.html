@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Payment</title>
+</head>
+<body>
+    <h1>Create a Payment</h1>
+
+    <form onsubmit="submitPayment(event)">
+        <label>Order Number:</label><br>
+        <input type="number" id="order_no" required><br><br>
+
+        <label>Payment Type:</label><br>
+        <select id="payment_type">
+            <option value="CARD">Card</option>
+        </select><br><br>
+
+        <button type="submit">Submit Payment</button>
+    </form>
+
+    <p id="result"></p>
+
+<script>
+function submitPayment(event) {
+    event.preventDefault();
+
+    const payload = {
+        order_no: document.getElementById("order_no").value,
+        payment_type: document.getElementById("payment_type").value
+    };
+
+    fetch("/api/payments", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerText =
+            JSON.stringify(data, null, 2);
+    })
+    .catch(err => alert("Error: " + err));
+}
+</script>
+</body>
+</html>
