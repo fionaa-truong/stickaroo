@@ -8,12 +8,30 @@ Our team is developing a database to manage the behind-the-scenes operations of 
 
 ---
 
+## Navigating the Project Directory
+
+- All documentation, including final UI mockups, ERD, EERD, relational schema, team contract, approach to normalization, and references are listed in the root directory
+- The `backend` directory contains all of our Flask/Python backend code and scripts
+- The `frontend` directory contains all of our code for our UI using TypeScript, TailwindCSS, and Next.js
+- The `initDatabase` directory is used by the Docker container for initialization
+
+---
+
 This project uses a Docker container. Although not mandatory, it is highly recommended to make your development process smoother and easier!
 
-Start by cloning the Repository
+Start by cloning the Repository with SSH or HTTPS
+
+SSH
 
 ```bash
 git clone git@csgit.ucalgary.ca:fiona.truong/cpsc471-project.git
+cd cpsc471-project
+```
+
+HTTPS
+
+```bash
+git clone https://csgit.ucalgary.ca/fiona.truong/cpsc471-project.git
 cd cpsc471-project
 ```
 

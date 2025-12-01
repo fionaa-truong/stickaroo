@@ -126,7 +126,6 @@ class Payment(database.Model):
     payment_date = Column(Date, default=func.current_date())
     payment_type = Column(Enum(PaymentType, values_callable=lambda x: [e.value for e in x]), nullable=False)
 
-    
     # relationship
     # order is contingent on payment 1:1
     order = relationship("CustomerOrder", back_populates="payment")

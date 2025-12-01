@@ -285,7 +285,7 @@ INSERT INTO `user` VALUES
 (6,'CUSTOMER','spongebob@example.com','555-555-5555','124 Conch st','gary','Spongebob','Square Pants'),
 (7,'CUSTOMER','squidward@example.com','777-777-7777','122 Conch st','clarinet','Squidward','Tentacles'),
 (8,'SELLER','patrickstar@example.com','333-333-3333','120 Conch st','rock','Patrick','Star'),
-(9,'SELLER','mrkrabs@example.com','666-666-6666','Krust Krab','peanuts','Eugene','Krabs');
+(9,'SELLER','mrkrabs@example.com','666-666-6666','Krust Krab','money','Eugene','Krabs');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
