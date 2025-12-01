@@ -139,6 +139,7 @@ export default function SellerStickerInfo({
     }
   };
 
+  // errors are removed once there is valid input
   const clearError = (field: string) => {
     setFormErrors((errors) => errors.filter((error) => !error.includes(field)));
   };

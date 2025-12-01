@@ -13,6 +13,7 @@ export default function ViewOrderItems() {
 
   const [order_items, setOrderItems] = useState<any[]>([]);
 
+  // connect to backend to retrieve all order items
   useEffect(() => {
     async function fetchItems() {
       try {
@@ -28,6 +29,7 @@ export default function ViewOrderItems() {
       }
     }
 
+    // only fetch if the order number exists
     if (orderNum) {
       fetchItems();
     }
@@ -76,11 +78,13 @@ export default function ViewOrderItems() {
     return filtered;
   }, [order_items, selectedProductID, selectedSeller, selectedSort]);
 
+  // used when displaying product information
   const productIDs = useMemo(() => {
     const ids = order_items.map((item) => item.product_ID);
     return [...new Set(ids)]; // remove duplicates
   }, [order_items]);
 
+  // used when displaying seller information
   const sellers = useMemo(() => {
     const sellerList = order_items.map((item) => ({
       seller_id: item.seller_id,

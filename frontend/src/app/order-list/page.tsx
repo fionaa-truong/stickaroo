@@ -134,6 +134,7 @@ export default function OrderList() {
     return filtered;
   }, [orders, selectedSeller, selectedStatus, selectedDate, selectedSort]);
 
+  // used to display seller information
   const Sellers = useMemo(() => {
     const SellerList = orders.map((order) => ({
       id: order.seller_id,
@@ -161,6 +162,7 @@ export default function OrderList() {
     );
   }
 
+  // checks if there are orders to be displayed
   if (orders.length === 0) {
     return (
       <div className="my-8 flex flex-col gap-10">

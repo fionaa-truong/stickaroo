@@ -21,7 +21,14 @@ cd cpsc471-project
 
 - Install [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
-### 1. Running the Docker container
+### 1. Storing your secrets
+
+- In the root directory, where the docker-compose.yml is, create a .env file
+- Inside it, paste in the values from the [`.env.example`](.env.example) file
+- You can customize the values for the DB_USER, DB_PASSWORD, and DB_ROOT_PASSWORD
+- These values will be used when using the mariadb shell!
+
+### 2. Running the Docker container
 
 - Run the following in bash terminal:
 
@@ -31,7 +38,7 @@ docker compose up --build
 
 - Alternatively, right click on the docker-compose.yml file and press "compose up"
 
-### 2. Verify Container Status
+### 3. Verify Container Status
 
 ```bash
 docker ps
@@ -50,7 +57,7 @@ docker ps
 ### 5. Running the MariaDB Image Container
 
 - `docker exec -it cpsc471-project-db-1 mariadb -u myuser -p`
-- The password for `myuser` can be found in the `.env` file
+- Replace `myuser` with your own username and enter in your password that you previously defined in the`.env` file
 
 ### 5.1. Viewing Databases/Tables
 

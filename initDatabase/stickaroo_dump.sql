@@ -278,13 +278,13 @@ LOCK TABLES `user` WRITE;
 set autocommit=0;
 INSERT INTO `user` VALUES
 (1,'ADMIN','fred@example.com','111-111-1111','471 CPSC cres','flies+','Fred','Jr'),
-(2,'SELLER','spongebob@example.com','222-222-2222','124 Conch st','gary','Spongebob','Square Pants'),
+(2,'SELLER','plankton@example.com','222-222-2222','Chum Bucket','secret','Sheldon','Plankton'),
 (3,'CUSTOMER','snoopy@example.com','888-888-8888','Dog House','peanuts','Snoopy','Von Peanuts'),
-(4,'SELLER','squidward@example.com','777-777-7777','122 Conch st','clarinet','Squidward','Tentacles'),
+(4,'SELLER','sandycheeks@example.com','444-444-4444','126 Conch st','tree','Sandy','Cheeks'),
 (5,'ADMIN','charlie@example.com','666-666-6666','Santa Rosa','peanuts','Charlie','Brown'),
-(6,'CUSTOMER','plankton@example.com','555-555-5555','Chum Bucket','secret','Sheldon','Plankton'),
-(7,'CUSTOMER','sandy@example.com','444-444-4444','126 Conch st','tree','Sandy','Cheeks'),
-(8,'SELLER','patrick@example.com','333-333-3333','120 Conch st','rock','Patrick','Star'),
+(6,'CUSTOMER','spongebob@example.com','555-555-5555','124 Conch st','gary','Spongebob','Square Pants'),
+(7,'CUSTOMER','squidward@example.com','777-777-7777','122 Conch st','clarinet','Squidward','Tentacles'),
+(8,'SELLER','patrickstar@example.com','333-333-3333','120 Conch st','rock','Patrick','Star'),
 (9,'SELLER','mrkrabs@example.com','666-666-6666','Krust Krab','peanuts','Eugene','Krabs');
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;

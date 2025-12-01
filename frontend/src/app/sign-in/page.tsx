@@ -39,9 +39,6 @@ export default function SignIn() {
       // store user data into local Storage
       login(data.user);
 
-      // store user info
-      //localStorage.setItem("user", JSON.stringify(data.user));
-
       // if successful, direct user to account page
       router.push("/account");
     } catch (err) {

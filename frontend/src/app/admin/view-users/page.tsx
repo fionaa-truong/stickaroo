@@ -78,6 +78,7 @@ export default function ViewUser() {
     return filtered;
   }, [users, selectedUserType, selectedUserID, selectedSort]);
 
+  // retrieve user ids
   const userIDs = useMemo(() => {
     const ids = users.map((user) => user.user_id.toString());
     return [...new Set(ids)]; // remove duplicates

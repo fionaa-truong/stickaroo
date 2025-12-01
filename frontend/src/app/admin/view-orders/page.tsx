@@ -19,6 +19,7 @@ export default function ViewOrders() {
   // list of order objects
   const [orders, setOrders] = useState([]);
 
+  // fetch from the backend to retrieve all orders
   useEffect(() => {
     async function fetchOrders() {
       try {
@@ -98,6 +99,7 @@ export default function ViewOrders() {
     return filtered;
   }, [orders, selectedCustomer, selectedStatus, selectedDate, selectedSort]);
 
+  // used when displaying customer information
   const customers = useMemo(() => {
     const customerList = orders.map((order) => ({
       id: order.customer_id,

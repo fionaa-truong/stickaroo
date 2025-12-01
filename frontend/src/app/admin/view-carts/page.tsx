@@ -11,7 +11,7 @@ export default function ViewCart() {
   // users = list of each user data entry
   const [carts, setCarts] = useState([]);
 
-  // fetch data from backend user endpoint
+  // fetch data from backend to retrieve all user carts
   useEffect(() => {
     async function fetchCarts() {
       try {
@@ -69,6 +69,7 @@ export default function ViewCart() {
     return filtered;
   }, [carts, selectedCustomer, selectedCart, selectedSort]);
 
+  // used when displaying customer information
   const customers = useMemo(() => {
     const customerList = carts.map((cart) => ({
       id: cart.customer_id,

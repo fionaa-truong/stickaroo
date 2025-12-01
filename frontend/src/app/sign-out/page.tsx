@@ -10,6 +10,7 @@ export default function SignOut() {
   const { logout } = useAuth();
   const router = useRouter();
 
+  // use the logout function from the authenticator
   useEffect(() => {
     logout();
   }, [logout, router]);

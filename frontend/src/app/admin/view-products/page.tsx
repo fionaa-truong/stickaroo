@@ -74,8 +74,9 @@ export default function ViewProducts() {
     });
 
     return filtered;
-  }, [products, selectedSeller, selectedSort]);
+  }, [products, selectedProduct, selectedSeller, selectedSort]);
 
+  // used to display seller names
   const sellers = useMemo(() => {
     const sellerNames = products.map((product) => product.seller_name);
     return [...new Set(sellerNames)]; // remove duplicates

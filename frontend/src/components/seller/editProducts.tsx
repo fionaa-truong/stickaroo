@@ -42,6 +42,7 @@ export default function EditProducts() {
   // checks if there are products to display
   const hasProducts = products.length > 0;
 
+  // edits made in the UI are sent to the backend via api endpoint
   const handleEdit = async (
     index: number,
     name: string,
@@ -62,6 +63,7 @@ export default function EditProducts() {
     });
 
     try {
+      // edits are sent to the api corresponding to the specific product id
       const res = await fetch(`http://localhost:5001/api/products/${prod.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },

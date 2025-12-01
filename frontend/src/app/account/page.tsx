@@ -29,6 +29,7 @@ export default function Account() {
   const [userAddress, setAddress] = useState("");
   const [userPhone, setPhone] = useState("");
 
+  // saves changes based on what fields were changed
   const handleSaveChanges = async () => {
     const updates: UserUpdates = {
       user_id: user.user_id,
@@ -58,6 +59,7 @@ export default function Account() {
 
     updates.user_id = user.user_id;
 
+    // connect to the backend to update user fields
     const res = await fetch("http://localhost:5001/api/update_user", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },

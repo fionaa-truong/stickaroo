@@ -29,8 +29,10 @@ export default function Order() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // fetch specific order items for customers
   useEffect(() => {
     const fetchOrders = async () => {
+      // user must be logged in and order number must exist
       if (!user || !orderNo) {
         setLoading(false);
         return;
@@ -60,6 +62,7 @@ export default function Order() {
     fetchOrders();
   }, [orderNo, user]);
 
+  // loading screen
   if (loading) {
     return (
       <p className="mt-20 text-center text-lg text-rose">
@@ -73,6 +76,7 @@ export default function Order() {
     return <p className="mt-20 text-center text-2xl text-red-600">{error}</p>;
   }
 
+  // displays message if order does not exist
   if (!order) {
     return (
       <p className="mt-20 text-center text-2xl text-red-600">
@@ -94,6 +98,7 @@ export default function Order() {
       </div>
 
       <div>
+        {/* Receipt template background image */}
         <Image
           alt="Receipt template"
           src="/icons/receipt.svg"

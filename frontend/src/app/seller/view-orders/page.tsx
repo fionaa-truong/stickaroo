@@ -214,6 +214,7 @@ export default function ViewOrders() {
     );
   }
 
+  // checks if there are orders to display
   if (orders.length <= 0) {
     return (
       <div className="my-8 flex flex-col gap-10">

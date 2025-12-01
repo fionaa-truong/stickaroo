@@ -27,7 +27,7 @@ export default function ViewOrderItems() {
   useEffect(() => {
     const fetchOrderItems = async () => {
       try {
-        setLoading(true);
+        setLoading(true); // load while fetching
         setError("");
 
         const url = `http://localhost:5001/api/orders/${orderNum}/seller/${sellerId}/items`;
